@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>A IA escreveu 340 testes. Nenhum sabia qual era o desconto certo — Leandro Lima</title>
+  <title>A IA escreveu 340 testes. Nenhum sabia o prazo certo de entrega — Leandro Lima</title>
   <meta name="description" content="Teste gerado por IA com visão de produto: de onde vem o valor esperado, por que geradores industriais produzem teste de regressão por construção, cobertura contra mutation testing com conta na mão, mutantes guiados por LLM, teste baseado em propriedade como oráculo independente, plano com fonte do esperado, rubrica de revisão, self-healing e métricas de adoção." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
@@ -22,12 +22,12 @@
       <span class="cover__c"></span>
     </div>
     <span class="article__tag">AI QA</span>
-    <h1>A IA escreveu 340 testes. Nenhum sabia qual era o desconto certo</h1>
+    <h1>A IA escreveu 340 testes. Nenhum sabia o prazo certo de entrega</h1>
     <p class="article__meta">Leitura ~22 min · Quality Engineering</p>
 
-    <p>A campanha prometia 10% de desconto em pedidos a partir de R$ 200. Em duas semanas, o atendimento juntou 212 reclamações com a mesma frase: "comprei exatamente duzentos reais e o desconto não veio". O financeiro estornou à mão, por boa vontade, perto de R$ 4 mil. O marketing perguntou se dava para confiar na próxima campanha. A resposta honesta era que ninguém sabia.</p>
-    <p>O detalhe que incomodou o time de engenharia veio depois. Um mês antes, o módulo de pedidos tinha recebido um PR com 340 testes gerados por um assistente de IA. A cobertura saiu de 61% para 89%, o pipeline ficou verde e o PR teve três aprovações em menos de uma hora. Um daqueles testes afirmava, com todas as letras, que um pedido de R$ 200,00 recebia desconto zero. Quando a correção chegou, esse teste ficou vermelho, e a primeira reação de quem corrigiu foi desconfiar da própria correção.</p>
-    <p>O teste não deixou de pegar o bug. Ele protegeu o bug. E fez isso com cara de rede de segurança, num painel que a liderança olha para decidir se a campanha pode ir ao ar.</p>
+    <p>A regra de negócio era clara: pedido do interior de São Paulo com frete econômico sai em até 3 dias úteis. Em duas semanas, o atendimento juntou 180 reclamações: "o site mostrou 3 dias e o rastreio só atualizou no sexto". A operação pagou frete expresso emergencial em dezenas de pedidos só para apagar o fogo. Logística perguntou se dava para confiar na próxima mudança de tabela. A resposta honesta era que ninguém sabia.</p>
+    <p>O detalhe que incomodou engenharia veio depois. Um mês antes, o módulo de prazo tinha recebido um PR com 340 testes gerados por um assistente de IA. A cobertura saiu de 61% para 89%, o pipeline ficou verde e o PR teve três aprovações em menos de uma hora. Um daqueles testes afirmava, com todas as letras, que interior + econômico devolvia 5 dias. Quando a correção chegou, esse teste ficou vermelho, e a primeira reação de quem corrigiu foi desconfiar da própria correção.</p>
+    <p>O teste não deixou de pegar o bug. Ele protegeu o bug. E fez isso com cara de rede de segurança, num painel que a liderança olha para decidir se a tabela de frete pode ir ao ar.</p>
 
     <div class="callout">
       <p>O teste gerado a partir do código sabe o que o código faz. Ninguém contou a ele o que o código deveria fazer.</p>

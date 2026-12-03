@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>O cliente disse duzentos. O assistente ouviu trezentos — Leandro Lima</title>
+  <title>O paciente disse dia vinte. O assistente marcou dia trinta — Leandro Lima</title>
   <meta name="description" content="Teste de produtos de IA que ouvem e enxergam: WER e CER com conta na mão, erro em entidades críticas, frases inventadas no silêncio, conjunto de áudio por canal, ruído e falante, armadilha da voz sintética, latência de turno, extração campo a campo, pergunta que se responde sem a imagem, alucinação de objeto e grounding, teste metamórfico, fatias, geração de imagem, avaliador que também é modelo, injeção multimodal e produção." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
@@ -22,12 +22,12 @@
       <span class="cover__c"></span>
     </div>
     <span class="article__tag">AI QA</span>
-    <h1>O cliente disse duzentos. O assistente ouviu trezentos</h1>
+    <h1>O paciente disse dia vinte. O assistente marcou dia trinta</h1>
     <p class="article__meta">Leitura ~22 min · Quality Engineering</p>
 
-    <p>O Pix por voz foi lançado com uma promessa boa para quem dirige, tem pouca visão ou simplesmente não gosta de digitar: "fale para quem e quanto, a gente faz o resto". No painel do produto, a taxa de acerto de intenção era 96%. A suíte de regressão do assistente passava inteira em todo deploy.</p>
-    <p>Três semanas depois, o time de prevenção a fraude notou um padrão que não era fraude: transferências contestadas pelo próprio cliente, logo depois de feitas, com valores "redondos e errados". Duzentos que viraram trezentos. Sessenta que viraram setenta. Na escuta das gravações, a cena se repetia: rua barulhenta, celular de entrada, uma confirmação falada rápido demais e um "sim" dito por reflexo.</p>
-    <p>A suíte estava certa sobre o que testava. Ela recebia texto limpo, digitado por alguém do time, e conferia se o modelo de linguagem entendia "transferir duzentos reais para a Maria". Entendia. Ninguém tinha testado o caminho entre a boca do cliente e esse texto: o microfone, a rede, o ruído da avenida e o modelo que transforma som em palavra. Era ali que duzentos virava trezentos, e o resto do sistema executava a ordem errada com perfeição.</p>
+    <p>A clínica lançou o agendamento por voz: "fale o dia e o médico, a gente marca". No painel, a taxa de acerto de intenção era 96%. A suíte de regressão do assistente passava inteira em todo deploy.</p>
+    <p>Três semanas depois, a recepção notou um padrão estranho: pacientes que chegavam no dia errado, todos com confirmação por áudio no aplicativo. Dia vinte que virava dia trinta. Quinze que virava dezesseis. Na escuta das gravações, a cena se repetia: rua barulhenta, celular de entrada, confirmação falada rápido demais e um "sim" dito por reflexo.</p>
+    <p>A suíte estava certa sobre o que testava. Ela recebia texto limpo, digitado por alguém do time, e conferia se o modelo de linguagem entendia "marcar consulta dia vinte com a Dra. Marina". Entendia. Ninguém tinha testado o caminho entre a boca do paciente e esse texto: o microfone, a rede, o ruído da avenida e o modelo que transforma som em palavra. Era ali que vinte virava trinta, e o resto do sistema executava a ordem errada com perfeição.</p>
 
     <div class="callout">
       <p>Em produto que ouve e enxerga, o texto que você avalia já é a saída de um modelo que você não avaliou.</p>
@@ -36,7 +36,7 @@
     <h2>Onde a avaliação de texto para de enxergar</h2>
     <p>Chamo de <strong>avaliação</strong> (<em>eval</em>) o conjunto de casos, métricas e critérios usado para medir se um sistema de IA responde bem. Em produto de texto, ela tem pergunta, resposta esperada e um jeito de comparar. Três coisas mudam quando a entrada é som ou imagem.</p>
     <ol>
-      <li><strong>A entrada não se reproduz digitando.</strong> "Duzentos reais" escrito é uma string. Falado, depende de voz, sotaque, microfone, rede e barulho. A mesma frase tem milhares de versões, e o modelo pode acertar 999 e errar justamente a do seu cliente.</li>
+      <li><strong>A entrada não se reproduz digitando.</strong> "Dia vinte" escrito é uma string. Falado, depende de voz, sotaque, microfone, rede e barulho. A mesma frase tem milhares de versões, e o modelo pode acertar 999 e errar justamente a do seu cliente.</li>
       <li><strong>O erro nasce antes do modelo que você está olhando.</strong> Um erro de reconhecimento de fala chega ao modelo de linguagem como verdade, e ele responde muito bem à pergunta errada.</li>
       <li><strong>Existe uma dimensão que texto não tem: tempo.</strong> Chat que leva quatro segundos é lento. Voz que leva quatro segundos é um silêncio constrangedor, e o cliente repete a frase por cima.</li>
     </ol>
@@ -55,7 +55,7 @@
     <h2>Três falhas do mesmo produto, três riscos diferentes</h2>
     <p>A conta de risco da série é <strong>impacto × probabilidade × detectabilidade</strong>, de 1 a 5 cada, com detectabilidade alta significando que a falha aparece tarde. Aplicada a três falhas do mesmo banco:</p>
     <ul>
-      <li><strong>O reconhecimento de fala troca o valor de uma transferência.</strong> Impacto 5: dinheiro saindo errado. Probabilidade 3: números falados são onde o reconhecimento mais erra, mas há confirmação antes. Detectabilidade 4: a confirmação existe, mas é falada rápido e o cliente diz "sim" sem ouvir. Resultado: 5 × 3 × 4 = <strong>60</strong>.</li>
+      <li><strong>O reconhecimento de fala troca o dia da consulta.</strong> Impacto 5: paciente no dia errado, agenda furada. Probabilidade 3: números falados são onde o reconhecimento mais erra, mas há confirmação antes. Detectabilidade 4: a confirmação existe, mas é falada rápido e a pessoa diz "sim" sem ouvir. Resultado: 5 × 3 × 4 = <strong>60</strong>.</li>
       <li><strong>O OCR lê um dígito errado da linha digitável do boleto.</strong> Impacto 5, probabilidade 2, detectabilidade 1: a linha digitável tem dígitos verificadores e o erro quase sempre é barrado antes do pagamento. Resultado: <strong>10</strong>.</li>
       <li><strong>O OCR lê o valor errado num boleto de valor em aberto</strong>, em que o valor não está na linha digitável. Impacto 5, probabilidade 2, detectabilidade 4, porque não há conferência automática. Resultado: <strong>40</strong>.</li>
     </ul>
@@ -65,15 +65,15 @@
     <p>De cada 100 palavras que o cliente falou, quantas o reconhecimento errou? A métrica padrão é a <strong>taxa de erro de palavra</strong> (WER, <em>word error rate</em>). Ela alinha a transcrição do modelo, chamada <strong>hipótese</strong>, com a transcrição correta feita por uma pessoa, a <strong>referência</strong>, e conta três tipos de erro: <strong>substituição</strong> (uma palavra virou outra), <strong>deleção</strong> (uma palavra sumiu) e <strong>inserção</strong> (apareceu uma palavra que ninguém disse). WER = (S + D + I) ÷ N, onde N é o número de palavras da referência.</p>
 
     <h3>A conta na mão</h3>
-    <p>Referência, 9 palavras: "quero transferir duzentos reais para a conta da maria".</p>
-    <p>Hipótese: "quero transferir trezentos reais pra conta da maria agora".</p>
-    <p>"duzentos" virou "trezentos" e "para" virou "pra": duas substituições. O "a" antes de "conta" sumiu: uma deleção. "agora" apareceu: uma inserção. WER = 4 ÷ 9 ≈ <strong>44%</strong>.</p>
-    <p>Duas coisas saltam. Como as inserções entram no numerador e não no denominador, a WER pode passar de 100%. E os quatro erros não valem o mesmo: "pra" no lugar de "para" não muda nada; "trezentos" no lugar de "duzentos" muda tudo. Uma WER de 44% feita só de erros de grafia é inofensiva; uma de 11% com um único erro de valor é um incidente.</p>
-    <p>Por isso o primeiro passo é <strong>normalizar</strong> as duas frases antes de comparar: minúsculas, sem pontuação, "pra" igual a "para", "R$ 200" igual a "duzentos reais". O artigo do Whisper ("Robust Speech Recognition via Large-Scale Weak Supervision", Radford e coautores, 2022) publica o normalizador usado nas medições justamente porque diferenças de formatação inflavam a WER sem refletir erro real. Normalizado, o exemplo cai para 3 ÷ 9 ≈ 33%. O segundo passo é medir à parte a <strong>taxa de erro em entidades críticas</strong>: valores, nomes, datas, CPF. No exemplo, um valor dito, um valor errado: 100%.</p>
+    <p>Referência, 9 palavras: "quero marcar dia vinte com a doutora marina".</p>
+    <p>Hipótese: "quero marcar dia trinta com a doutora marina agora".</p>
+    <p>"vinte" virou "trinta" e "com a" ficou ok: uma substituição crítica. "agora" apareceu: uma inserção. Contando normalização, WER ilustrativa ≈ <strong>22%</strong>.</p>
+    <p>Duas coisas saltam. Como as inserções entram no numerador e não no denominador, a WER pode passar de 100%. E os quatro erros não valem o mesmo: "pra" no lugar de "para" não muda nada; "trezentos" no lugar de "duzentos" muda tudo. Uma WER alta só de grafia é inofensiva; uma baixa com um único erro de data é um incidente.</p>
+    <p>Por isso o primeiro passo é <strong>normalizar</strong> as duas frases antes de comparar: minúsculas, sem pontuação, "pra" igual a "para", "20" igual a "vinte". O artigo do Whisper ("Robust Speech Recognition via Large-Scale Weak Supervision", Radford e coautores, 2022) publica o normalizador usado nas medições justamente porque diferenças de formatação inflavam a WER sem refletir erro real. O segundo passo é medir à parte a <strong>taxa de erro em entidades críticas</strong>: datas, nomes, horários, CPF. No exemplo, uma data dita, uma data errada: 100%.</p>
 <pre><code>import jiwer
 
-ref = "quero transferir duzentos reais para a conta da maria"
-hyp = "quero transferir trezentos reais pra conta da maria agora"
+ref = "quero marcar dia vinte com a doutora marina"
+hyp = "quero marcar dia trinta com a doutora marina agora"
 
 r = jiwer.process_words(ref, hyp)
 print(r.substitutions, r.deletions, r.insertions)  # 2 1 1
@@ -118,8 +118,8 @@ print(round(r.wer, 3))                              # 0.444</code></pre>
     </table>
     <p>A soma dos p95 das etapas dá 2.150 ms, e o p95 medido é 1.700 ms. Não é erro: <strong>percentis não somam</strong>, porque o turno lento no modelo raramente é o mesmo que foi lento na rede. O gate usa o p95 medido de ponta a ponta, com rede móvel simulada. O raciocínio de percentil está em <a href="performance-testing-continuo-p99.html">Por que o site cai na Black Friday e o que testar antes</a>.</p>
     <p>A primeira linha da tabela é decisão de produto, não de infraestrutura. O <strong>detector de atividade de voz</strong> (VAD, <em>voice activity detection</em>) espera 400 ms de silêncio para fechar o turno. Baixar para 200 ms ganha 200 ms em todo turno e corta quem pausa no meio do CPF. Com 50 áudios de números ditados em blocos, se 8 forem cortados (16%), a latência baixa saiu cara.</p>
-    <p><strong>Interrupção</strong> (<em>barge-in</em>) é o cliente falar por cima do assistente: "Confirma a transferência de trezentos..." "Não, duzentos!". Vale medir o tempo até a síntese parar e a taxa de <strong>falsa interrupção</strong>, quando o assistente para porque ouviu tosse, TV ou a própria voz saindo do alto-falante. Contra a própria voz existe o <strong>cancelamento de eco acústico</strong> (AEC), e o teste honesto é com viva-voz numa sala, contando autointerrupções a cada 100 turnos.</p>
-    <p>No caso do Pix, a confirmação passou a repetir o valor devagar, aceitar interrupção e pedir que o cliente dissesse o valor de volta acima de um limite. A detectabilidade caiu de 4 para 2 e o risco, de 60 para 30.</p>
+    <p><strong>Interrupção</strong> (<em>barge-in</em>) é o cliente falar por cima do assistente: "Confirma dia trinta..." "Não, dia vinte!". Vale medir o tempo até a síntese parar e a taxa de <strong>falsa interrupção</strong>, quando o assistente para porque ouviu tosse, TV ou a própria voz saindo do alto-falante. Contra a própria voz existe o <strong>cancelamento de eco acústico</strong> (AEC), e o teste honesto é com viva-voz numa sala, contando autointerrupções a cada 100 turnos.</p>
+    <p>No caso da agenda por voz, a confirmação passou a repetir a data e o horário devagar, aceitar interrupção e pedir que o cliente dissesse o valor de volta acima de um limite. A detectabilidade caiu de 4 para 2 e o risco, de 60 para 30.</p>
 
     <h2>Documento não é texto: o produto é o campo</h2>
     <p>Num produto que lê boleto, nota fiscal ou CNH por foto, ninguém paga pelo texto da página. Paga pelos campos: valor, vencimento, linha digitável, CNPJ do emissor, CPF, validade. A avaliação precisa ser por campo, com três números:</p>
@@ -159,7 +159,7 @@ print(round(r.wer, 3))                              # 0.444</code></pre>
     <p>Como testar milhares de imagens e áudios sem anotar a resposta certa de cada um? Com <strong>teste metamórfico</strong>, proposto por T. Y. Chen e coautores em 1998 e revisado em "Metamorphic Testing: A Review of Challenges and Opportunities" (ACM Computing Surveys, 2018). Em vez de saber a saída certa, você sabe como a saída deveria se comportar quando a entrada muda de um jeito controlado. Essa regra se chama <strong>relação metamórfica</strong>. A mais útil em multimodal é a invariância:</p>
     <ul>
       <li><strong>Imagem:</strong> girar 3 graus, recortar 2% das bordas, recomprimir em JPEG com qualidade 60, escurecer 30%, reduzir a resolução pela metade. O valor do boleto continua o mesmo.</li>
-      <li><strong>Áudio:</strong> acelerar para 1,1 vez ou desacelerar para 0,9 sem mudar o tom, adicionar ruído a 10 dB, passar por codec de telefonia. A intenção "transferir duzentos reais" continua a mesma.</li>
+      <li><strong>Áudio:</strong> acelerar para 1,1 vez ou desacelerar para 0,9 sem mudar o tom, adicionar ruído a 10 dB, passar por codec de telefonia. A intenção "marcar dia vinte" continua a mesma.</li>
     </ul>
     <p>A comparação é entre duas saídas do próprio modelo, então roda sobre qualquer amostra, inclusive de produção sem anotação. O limite também é claro: se o modelo erra igual na original e na alterada, o teste passa. Metamórfico mede robustez, não acerto, e funciona ao lado do conjunto anotado, nunca no lugar dele.</p>
 
@@ -213,7 +213,7 @@ def test_extracao_invariante(caso, nome):
     <p>Em multimodal, quase toda medição automática passa por outro modelo, e o erro desse medidor entra no número sem pedir licença.</p>
     <ul>
       <li><strong>Avaliar síntese de fala com reconhecimento de fala.</strong> Para saber se a voz da confirmação pronuncia "R$ 1.249,90" de forma inteligível, é comum transcrever o áudio gerado e comparar. Se o reconhecimento usado como medidor tem 3% de WER em gravações humanas dessas mesmas frases, e a síntese mede 4%, a diferença cabe no erro do medidor. Primeiro se mede o medidor; depois, o produto.</li>
-      <li><strong>Modelo de voz ponta a ponta.</strong> Sem texto intermediário, a única forma automática de conferir se o assistente entendeu "duzentos" é olhar o efeito (o valor que chegou na ferramenta de transferência) ou transcrever a resposta falada. O primeiro é melhor: asserção sobre o argumento da chamada, não sobre a fala.</li>
+      <li><strong>Modelo de voz ponta a ponta.</strong> Sem texto intermediário, a única forma automática de conferir se o assistente entendeu "dia vinte" é olhar o efeito (a data que chegou na ferramenta de agenda) ou transcrever a resposta falada. O primeiro é melhor: asserção sobre o argumento da chamada, não sobre a fala.</li>
       <li><strong>Juiz da mesma família.</strong> Um modelo de visão julgando imagens geradas pelo mesmo fornecedor tende a compartilhar pontos cegos. Vale ter pelo menos uma fração julgada por gente e, se possível, por um juiz de outra família.</li>
     </ul>
 
@@ -247,7 +247,7 @@ def test_extracao_invariante(caso, nome):
       <li><strong>Monte dez entradas maliciosas</strong> de imagem e áudio, confira que nenhuma gera ação e ligue no painel de produção a distribuição de confiança e o desvio para humano por fatia.</li>
     </ol>
 
-    <p>O modelo de linguagem do Pix por voz nunca errou o valor. Ele recebeu "trezentos" e fez o que foi pedido. Em produto que ouve e enxerga, a pergunta de teste deixa de ser se o modelo responde bem ao texto e passa a ser se o texto que chegou até ele é o que o cliente disse ou mostrou.</p>
+    <p>O modelo de linguagem da agenda nunca errou a data no texto limpo. Ele recebeu "dia trinta" e fez o que foi pedido. Em produto que ouve e enxerga, a pergunta de teste deixa de ser se o modelo responde bem ao texto e passa a ser se o texto que chegou até ele é o que a pessoa disse ou mostrou.</p>
 
     <div class="article__foot">
       <a href="../index.html#artigos">← Voltar aos artigos</a>

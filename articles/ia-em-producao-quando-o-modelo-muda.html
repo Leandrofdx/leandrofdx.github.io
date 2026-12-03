@@ -49,12 +49,12 @@
     <p>Régua que costuma segurar melhor: em produção, chamar por instantâneo. A aposentadoria vira data no calendário (com folga de semanas), não surpresa de madrugada. O id fica no arquivo versionado. Um detector simples compara, em todo rastreio, o modelo pedido com o modelo que respondeu. Instantâneo não cobre filtro de moderação nem latência do provedor. Por isso os detectores de deriva continuam no ar.</p>
 
     <h2>Três derivas, três perguntas</h2>
-    <p><strong>Deriva de entrada</strong> (<em>data drift</em>): as perguntas mudaram de peso ou de forma? Exemplo: pagamento ia de 15% para 30% das mensagens depois de um lançamento. A resposta certa de cada pergunta pode ser a mesma; a média geral cai porque o tipo difícil ficou mais frequente.</p>
+    <p><strong>Deriva de entrada</strong> (<em>data drift</em>): as perguntas mudaram de peso ou de forma? Exemplo: dúvidas de rematrícula iam de 15% para 30% das mensagens depois da abertura do período letivo. A resposta certa de cada pergunta pode ser a mesma; a média geral cai porque o tipo difícil ficou mais frequente.</p>
     <p><strong>Deriva de conceito</strong> (<em>concept drift</em>): para a mesma pergunta, a verdade mudou? Prazo de troca de 7 para 30 dias. A entrada é idêntica; a resposta correta não. Detector de distribuição de entrada não vê isso.</p>
     <p><strong>Deriva de saída</strong> (<em>output drift</em>): para entradas parecidas, o sistema responde diferente (tamanho, formato, recusa, ferramentas)? Costuma ser o primeiro alarme depois de troca de modelo ou prompt. Não prova queda de qualidade sozinho. Prova que algo mudou e vale olhar.</p>
 
     <h2>PSI sem mistério</h2>
-    <p>O <strong>índice de estabilidade populacional</strong> (PSI) responde: a mistura de entradas desta semana ainda parece a da referência? Em faixas (por intenção, por exemplo), soma-se \((p_i - q_i) \times \ln(p_i/q_i)\). Regra de bolso comum: abaixo de 0,1 estável; 0,1 a 0,25 merece olho; acima de 0,25 mudança relevante. Os limiares são convenção, não lei. O valor está em apontar <em>qual</em> faixa carregou a mudança (pagamento vs rastreio), não no número mágico sozinho.</p>
+    <p>O <strong>índice de estabilidade populacional</strong> (PSI) responde: a mistura de entradas desta semana ainda parece a da referência? Em faixas (por intenção, por exemplo), soma-se \((p_i - q_i) \times \ln(p_i/q_i)\). Regra de bolso comum: abaixo de 0,1 estável; 0,1 a 0,25 merece olho; acima de 0,25 mudança relevante. Os limiares são convenção, não lei. O valor está em apontar <em>qual</em> faixa carregou a mudança (rematrícula vs boleto escolar), não no número mágico sozinho.</p>
     <p>Centroide de embedding das mensagens (média do vetor) também ajuda quando não há intenção rotulada: a distância sobe, alguém olha amostra. Barato. Imperfeito. Melhor que painel fechado.</p>
 
     <h2>Sinais de saída que custam quase nada</h2>
@@ -62,7 +62,7 @@
     <p>Separe erro de função (timeout, 5xx) de erro de modelo (schema). Misturar os dois no mesmo alarme atrasa a correção. Isso conversa com o artigo de <a href="ia-na-lambda-quando-usar.html">IA na Lambda</a>: o caminho até o modelo também mente.</p>
 
     <h2>Amostra online sem se iludir</h2>
-    <p>Todo dia, amostra aleatória (ou estratificada por intenção) com nota humana ou juiz de LLM calibrado. A conta de tamanho importa: para ver queda de 90% para 84% de acerto com alguma confiança, não basta n=30. Se o orçamento é pequeno, estratifique no que dói (pagamento, cancelamento) e aceite que a média geral é barulhenta.</p>
+    <p>Todo dia, amostra aleatória (ou estratificada por intenção) com nota humana ou juiz de LLM calibrado. A conta de tamanho importa: para ver queda de 90% para 84% de acerto com alguma confiança, não basta n=30. Se o orçamento é pequeno, estratifique no que dói (rematrícula, trancamento) e aceite que a média geral é barulhenta.</p>
     <p>Juiz de LLM ajuda escala e enviesa. Vale cruzar com o artigo sobre <a href="llm-como-juiz-quando-confiar-na-nota.html">quando confiar na nota</a>. Gate de regressão: mesma amostra ouro, mesmas rubricas, antes de promover instantâneo novo.</p>
 
     <h2>Sombra, canário e a chave</h2>
