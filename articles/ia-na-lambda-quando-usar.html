@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>A IA na Lambda. Barata na fatura, cara no funil — Leandro Lima</title>
-  <meta name="description" content="Quando colocar feature de IA em AWS Lambda e quando não: cold start no funil, limites de tempo e memória, Bedrock com streaming, Durable Functions, SnapStart, conta de custo versus Fargate e o que medir antes de decidir." />
+  <meta name="description" content="Quando colocar feature de IA em AWS Lambda e quando não: cold start no funil, Bedrock com streaming, Durable Functions, SnapStart, conta de custo versus Fargate e o que medir antes de decidir." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
   <link rel="stylesheet" href="../covers.css?v=16" />
@@ -23,153 +23,47 @@
     </div>
     <span class="article__tag">AI QA</span>
     <h1>A IA na Lambda. Barata na fatura, cara no funil</h1>
-    <p class="article__meta">Leitura ~18 min · Quality Engineering</p>
+    <p class="article__meta">Leitura ~16 min · Quality Engineering</p>
 
-    <p>O assistente de pós-venda custava pouco na AWS. Uns R$ 1.200 por mês de Lambda. No demo do notebook, a primeira palavra do modelo aparecia em menos de um segundo. Em produção, fora do horário de pico, o cliente via o spinner por quatro a seis segundos antes de qualquer texto. Muitos fechavam o chat. A taxa de quem mandava uma segunda mensagem caiu de 61% para 44% nas manhãs tranquilas. O time culpou “a IA lenta”. O modelo no Bedrock respondia em 700 ms. O que doía era a função fria subindo, baixando dependências e abrindo o cliente do SDK.</p>
-    <p>Esse texto não é tutoria de API nem defesa de serverless. É a decisão de onde a IA roda vista pelo produto: abandono, timeout, custo real e o que a AWS mudou de 2025 para cá que altera a conta.</p>
+    <p>O assistente de pós-venda custava pouco na AWS. Uns R$ 1.200 por mês de Lambda. No demo do notebook, a primeira palavra do modelo aparecia em menos de um segundo. Em produção, fora do horário de pico, o cliente via o spinner por quatro a seis segundos antes de qualquer texto. Muitos fechavam o chat. A taxa de quem mandava uma segunda mensagem caiu de 61% para 44% nas manhãs tranquilas. O time culpou “a IA lenta”. O modelo no Bedrock respondia em 700 ms. O que doía era outra coisa: a função fria subindo, puxando dependência e abrindo o cliente do SDK.</p>
+    <p><strong>Cold start</strong> é esse atraso da primeira execução depois que a função ficou ociosa. Em chat, vira spinner. Ninguém no Cost Explorer enxerga isso. O funil enxerga.</p>
 
     <div class="callout">
       <p>Lambda barata no extrato e cara no funil é a mesma falha: você mediu a fatura e esqueceu a primeira impressão do usuário.</p>
     </div>
 
-    <h2>As palavras antes da conversa</h2>
-    <ul>
-      <li><strong>AWS Lambda:</strong> serviço que executa uma função sob demanda. Você não mantém servidor ligado. Paga por invocação e pelo tempo em que o código roda. Limite duro clássico: 15 minutos por invocação e até 10 GB de memória.</li>
-      <li><strong>Cold start:</strong> atraso da primeira execução depois de um período ocioso. A plataforma prepara o ambiente, sobe o runtime e roda sua inicialização. Em feature de chat, vira spinner na cara do usuário.</li>
-      <li><strong>Provisioned concurrency:</strong> você paga para manter um número de ambientes já quentes. Mata boa parte do cold start e também mata a magia do “só pago quando usa”.</li>
-      <li><strong>Amazon Bedrock:</strong> API gerenciada da AWS para chamar modelos de linguagem sem hospedar GPU. A Lambda (ou outro compute) orquestra a chamada; o modelo pesado mora no Bedrock.</li>
-      <li><strong>Streaming de resposta:</strong> em vez de esperar o texto inteiro, a função manda pedaços assim que o modelo gera. O usuário lê a primeira frase cedo. Na Lambda isso existe via Function URL ou API de invoke com stream.</li>
-      <li><strong>Fargate (ECS):</strong> container sem gerenciar máquina. Fica “sempre pronto” se você mantém tarefa no ar. Custa o tempo ligado, não só o tempo de request. Cabe quando a carga é estável ou o pacote é grande demais para o modelo mental da Lambda.</li>
-      <li><strong>Durable Functions (Lambda):</strong> modo em que a função pode marcar etapas, pausar por muito tempo sem cobrar compute na espera, e retomar. Pensado para fluxos longos e workflows de IA com vários passos.</li>
-    </ul>
+    <h2>A pergunta que eu faço de verdade</h2>
+    <p>Quando alguém chega com “cola a IA numa Lambda?”, eu quase nunca discuto marca de cloud. Traduzo para três coisas que produto entende:</p>
+    <p>Quanto tempo o usuário aguenta até ver a <em>primeira</em> evidência de progresso? O trabalho cabe com folga no tempo e na memória da função? E a conta no fim do mês ainda é barata depois de aquecer o que precisa aquecer?</p>
+    <p>Se a resposta honesta a qualquer uma for “não sei”, não fecha arquitetura. Fecha um piloto com gente de verdade, inclusive na primeira mensagem do dia, quando a função esfriou.</p>
+    <p><strong>Lambda</strong>, no básico: você sobe um pedaço de código, a AWS executa sob demanda, você paga invocação e tempo rodando. Teto clássico: 15 minutos por execução e até 10 GB de memória. <strong>Bedrock</strong> é a API gerenciada onde mora o modelo; a Lambda, no desenho que costuma funcionar, só orquestra. <strong>Fargate</strong> é o outro polo: container ligado pelo tempo que você deixar no ar, sem cold start de função, com custo de capacidade mesmo ocioso.</p>
 
-    <h2>O que a decisão realmente protege</h2>
-    <p>Quando alguém pergunta “cola isso numa Lambda?”, eu traduzo para três perguntas de produto:</p>
-    <ol>
-      <li>Quanto tempo o usuário tolera até a <em>primeira</em> evidência de progresso?</li>
-      <li>O trabalho cabe com folga nos limites de tempo, memória e pacote?</li>
-      <li>A conta no fim do mês ainda é barata depois de aquecer o que precisa aquecer?</li>
-    </ol>
-    <p>Se a resposta honesta a qualquer uma for “não sei”, não é hora de fechar arquitetura. É hora de medir num piloto com tráfego real de verdade, não só happy path no horário em que a função nunca esfria.</p>
+    <h2>Onde eu coloco IA em Lambda sem drama</h2>
+    <p>Sem drama quando a função é cola fina, não o galpão do modelo.</p>
+    <p>Chat ou classificação que chama Bedrock (ou outra API) e devolve texto: a Lambda monta o prompt, chama, mascara dado sensível, grava log, devolve. Pacote leve. Poucos segundos. Tráfego irregular — campanha, horário comercial, pico de segunda — também puxa para cá: pagar container ocioso o dia inteiro costuma doer mais. Evento clássico também: arquivo no S3, mensagem na fila, webhook. “Quando X acontecer, rode este passo de IA.”</p>
+    <p>Tem um uso que pouco gente trata como arquitetura e eu trato como qualidade: validar o JSON que o modelo devolveu, aplicar uma regra determinística, disparar avaliação assíncrona. Isso cabe em função curta e evita deixar lixo chegar na tela.</p>
+    <p>Para o usuário ler a primeira frase cedo, uso <strong>streaming de resposta</strong>: a função manda pedaços enquanto o modelo gera, em vez de esperar o texto inteiro. Na Lambda isso passa por Function URL ou invoke com stream. Em julho de 2025 a AWS subiu o teto desse stream para 200 MB. Em chat o que importa não é o teto; é o tempo até a primeira palavra aparecer. Streaming não mata cold start. Mata a sensação de “travou” depois que a função já está viva.</p>
+    <p>Minha régua prática: função já quente termina em poucos segundos com folga, pacote longe do limite, e o cold start medido cabe no orçamento de UX que produto topou por escrito. Aí Lambda é candidata forte.</p>
 
-    <h2>Quando Lambda é boa opção para IA</h2>
-    <p>Uso Lambda sem drama quando a função é <strong>orquestração fina</strong> em volta de um modelo gerenciado, não o lugar onde o modelo gigante vive.</p>
-    <ul>
-      <li><strong>Chat ou classificação que chama Bedrock (ou API externa) e devolve texto.</strong> O peso está no provedor do modelo. A Lambda monta prompt, chama, corta PII, grava log, devolve. Pacote leve. Execução de poucos segundos.</li>
-      <li><strong>Tráfego irregular.</strong> Campanha, horário comercial, pico de segunda. Pagar ocioso o dia inteiro em container dói mais que pagar rajada na Lambda.</li>
-      <li><strong>Eventos.</strong> Arquivo chegou no S3, mensagem na fila, webhook. “Quando X acontecer, rode este passo de IA” é o encaixe natural.</li>
-      <li><strong>Pré e pós-processamento barato.</strong> Validar JSON de saída, aplicar rubricinha determinística, mascarar dado, disparar avaliação assíncrona. Isso é qualidade de verdade e cabe bem em função curta.</li>
-      <li><strong>Streaming para o usuário.</strong> Com Function URL e response streaming, a primeira palavra não precisa esperar o buffer de 6 MB da resposta clássica. Em julho de 2025 a AWS subiu o teto de payload em streaming para 200 MB. Para chat, o que importa é time-to-first-token, não o teto.</li>
-    </ul>
-    <p>Regra prática que uso: se a função, já quente, termina em menos de 5 segundos no p95, o pacote passa longe do limite, e o cold start medido fica abaixo do orçamento de UX que produto aceitou por escrito, Lambda é candidata forte.</p>
+    <h2>Onde eu tiro a Lambda da mesa</h2>
+    <p>Quer hospedar o modelo dentro da função? Artefato grande, dependência pesada, GPU? Para mim, não. Lambda não é SageMaker nem máquina com acelerador. “Modelo no zip” é cold start longo com disfarce de modernidade.</p>
+    <p>Se o funil morre quando a resposta passa de ~800 ms de forma estável, meça antes de prometer. <strong>SnapStart</strong> (snapshot do ambiente já inicializado; Java, Python 3.12+, .NET 8+) e <strong>provisioned concurrency</strong> (você paga ambientes já quentes) ajudam. Não apagam física. Provisioned concurrency, aliás, também mata a magia do “só pago quando usa”. Se o aquecimento fica ligado o mês inteiro, faço a conta contra Fargate: às vezes o “serverless” quente 24h é só capacidade fixa com outro nome, e pior.</p>
+    <p>Trabalho longo contínuo — lote enorme de embedding, reindexação, avaliação offline de milhares de casos — não é handler síncrono torcido até 14 minutos e 59 segundos. Em dezembro de 2025 a AWS lançou <strong>Durable Functions</strong> na Lambda: marcar etapa, pausar sem cobrar compute parado, retomar depois. Disponibilidade inicial em Ohio, Python 3.13/3.14 e Node 22/24. Isso muda a conversa “Lambda não serve para fluxo longo”. Serve para fluxo longo <em>com espera</em>. Agente chama ferramenta, espera humano, chama de novo: passa a ser opção nativa. Não substitui worker de GPU de 40 minutos contínuos. E não é desculpa para não desenhar estado: ainda precisa saber o que fazer quando o passo 3 falha.</p>
+    <p>Outro sinal de saída: init da função sozinho com 2–3 segundos porque alguém enfiou framework de agente inteiro + tokenizer + meia internet no pacote. Aí a UX de chat já morreu antes do modelo pensar. O time ainda jura que “o Bedrock está lento”.</p>
 
-    <h2>Quando Lambda é má opção (e por quê)</h2>
-    <ul>
-      <li><strong>Você quer hospedar o modelo na própria função.</strong> Artefato grande, dependência pesada, GPU. Lambda não é SageMaker nem instância com acelerador. Forçar “modelo dentro do zip” é pedir cold start longo e dor de deploy.</li>
-      <li><strong>Latency de ponta a ponta precisa ser estável no subsegundo para o usuário.</strong> Cold start existe. SnapStart e provisioned concurrency ajudam; não apagam a física. Se o funil morre acima de 800 ms de forma consistente, meça antes. Muitas vezes um serviço quente em Fargate ou um endpoint gerenciado sai mais barato em conversão.</li>
-      <li><strong>Trabalho longo sem orquestração.</strong> O teto de 15 minutos por invocação continua valendo para a função “comum”. Embedding de lote enorme, reindexação, avaliação offline de milhares de casos: fila + worker longo, Step Functions, ou agora Durable Functions, não um handler sincrono torcido.</li>
-      <li><strong>Conexão persistente ou protocolo estranho.</strong> WebSocket sticky, sessão longa no mesmo processo, agente que mantém estado gordo em memória local entre turnos. Dá para improvisar com store externo; improvisar não é arquitetura.</li>
-      <li><strong>Carga alta e constante.</strong> Se a função quase nunca esfria e o provisioned concurrency fica ligado o mês inteiro, faça a conta contra Fargate/ECS. “Serverless” com ambiente quente 24h é só outro jeito de pagar capacidade fixa, às vezes pior.</li>
-      <li><strong>Pacote e init que não cabem no orçamento.</strong> Importar framework de agentes inteiro + clientes + tokenizer na inicialização. Cada milissegundo de init vira cold start. Se o init sozinho passa de 2–3 s, a UX de chat já está comprometida antes do modelo pensar.</li>
-    </ul>
+    <h2>A conta que o Cost Explorer não faz</h2>
+    <p>Pegue um assistente com 80 mil conversas no mês, média de 4 turnos: 320 mil invocações.</p>
+    <p>Só Lambda, sem aquecer: digamos R$ 900 de compute (Bedrock à parte). Cold start em 18% das invocações, manhã e madrugada. Dessas, 30% abandonam antes da primeira resposta. Uns 17 mil turnos no chão. Se 10% teriam resolvido um ticket que custa R$ 40 de suporte, você “economizou” novecentos e deixou dezenas de milhares na mesa. O número é ilustrativo. A lógica não é.</p>
+    <p>Mesma feature com provisioned concurrency: compute sobe para uns R$ 3.400. Abandono por frio some. Fatura feia; funil são. Fargate com duas tasks no ar o horário comercial: digamos R$ 2.800 fixos, sem cold start de função. Para carga estável, muitas vezes ganha.</p>
+    <p>Eu não escolho a menor linha do extrato. Escolho abandono + suporte + retrabalho. Qualidade de arquitetura é isso.</p>
 
-    <h2>Conta na mão: o “barato” que vira caro</h2>
-    <p>Exemplo redondo de um assistente com 80 mil conversas/mês, média de 4 turnos, 320 mil invocações.</p>
-    <ul>
-      <li><strong>Só Lambda, sem aquecer:</strong> digamos R$ 900 de compute + Bedrock à parte. Cold start em 18% das invocações (manhã e madrugada). Dessas, 30% abandonam antes da primeira resposta. São ~17 mil turnos perdidos. Se 10% virariam ticket resolvido com ticket médio de R$ 40 em custo de suporte evitado, você “economizou” R$ 900 e deixou uns R$ 68 mil de valor (ou custo evitado) na mesa. O número é ilustrativo; a conta é a que importa.</li>
-      <li><strong>Lambda + provisioned concurrency:</strong> compute sobe para R$ 3.400. Abandono por cold start cai para quase zero. A fatura cresceu; o funil sanou.</li>
-      <li><strong>Fargate sempre no ar com 2 tasks:</strong> digamos R$ 2.800 fixos. Sem cold start de função. Operação um pouco maior. Para carga estável no horário comercial, frequentemente ganha.</li>
-    </ul>
-    <p>Eu não escolho pelo menor linha no Cost Explorer. Escolho pelo custo de abandono + suporte + retrabalho. Qualidade de arquitetura é isso.</p>
+    <h2>O que eu quero ver na tela antes de dizer sim</h2>
+    <p>Decisão sem número é opinião com slide. Peço curva de cold start por horário — média esconde a manhã. Tempo até o primeiro pedaço de texto na UI, separado do tempo total da resposta. Abandono enquanto o spinner está na tela, cruzado com frio versus quente. Erro da função separado de erro do modelo; misturar os dois no mesmo alarme só atrasa correção.</p>
+    <p>E um teste chato que quase ninguém faz: carga no caminho frio. Suíte que só acerta função quente aprova arquitetura que falha no primeiro usuário do dia. Já vi staging “sempre verde” porque um health check eterno mantinha a função aquecida. Produção não tinha esse favor.</p>
 
-    <h2>O que a AWS mudou e altera a decisão</h2>
-    <p>Três atualizações recentes importam para quem coloca IA em Lambda. Não são release notes para colecionar. São mudanças de fronteira.</p>
-
-    <h3>1. Response streaming com payload grande (jul/2025)</h3>
-    <p>O streaming de resposta na Lambda passou a aceitar até 200 MB por padrão (antes o teto default de streaming era bem menor). Para chat com Bedrock, o ganho prático continua sendo outro: o usuário vê tokens cedo via Function URL + <code>streamifyResponse</code> (Node) ou runtime custom. Se a sua IA ainda bufferiza a resposta inteira para depois soltar um JSON de 30 KB, você está pagando latência psicológica à toa. Streaming não elimina cold start; elimina a sensação de “travou” depois que a função já está viva.</p>
-
-    <h3>2. SnapStart em mais runtimes</h3>
-    <p>SnapStart tira um snapshot do ambiente já inicializado e reaproveita na escala. Em muitos casos o cold start cai para fração de segundo. Suporta Java, Python 3.12+ e .NET 8+, em versões publicadas da função. Não é mágica universal: não cobre todos os runtimes, não combina com certos recursos (como concurrency provisionada no mesmo modo clássico), e função pouco invocada ainda pode surpreender. Eu trato SnapStart como alavanca de medição: ligo, meço p95 de cold path, comparo com o orçamento de UX. Se não chega, não é SnapStart que falta, é outro compute.</p>
-
-    <h3>3. Durable Functions (dez/2025)</h3>
-    <p>Em dezembro de 2025 a AWS anunciou Durable Functions na Lambda: passos com checkpoint, espera longa sem cobrar compute parado, retomada após falha. Foco explícito em aplicações multi-etapa e workflows de IA. Disponibilidade inicial em Ohio (us-east-2), com Python 3.13/3.14 e Node.js 22/24. Isso muda a conversa “Lambda não serve para fluxo longo”. Serve para orquestrar fluxo longo <em>com pausa</em>. Não serve para substituir um worker de GPU de 40 minutos contínuos. Para agente que chama ferramenta, espera humano, chama de novo: passa a ser opção nativa em vez de só Step Functions ou gambiarra de fila.</p>
-    <p>Leitura de qualidade: Durable Functions reduz desculpa para meter timeout de 15 minutos num handler síncrono “só mais um pouco”. Se o fluxo tem espera, modele espera. Se o fluxo é compute contínuo pesado, outro serviço.</p>
-
-    <h2>Matriz rápida que eu levo para a reunião</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Sinal</th>
-          <th>Inclina a Lambda</th>
-          <th>Inclina a outro caminho</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Papel da função</td>
-          <td>Orquestra Bedrock/API, cola sistemas</td>
-          <td>Hospeda modelo grande ou precisa GPU</td>
-        </tr>
-        <tr>
-          <td>Padrão de tráfego</td>
-          <td>Rajada, evento, campanha</td>
-          <td>Plató alto o dia inteiro</td>
-        </tr>
-        <tr>
-          <td>Orçamento até 1ª palavra</td>
-          <td>≥ 1,5–2 s aceito e medido</td>
-          <td>Subsegundo rígido sem cold path</td>
-        </tr>
-        <tr>
-          <td>Duração do trabalho</td>
-          <td>Segundos; ou etapas com pausa (Durable)</td>
-          <td>Dezenas de minutos de compute contínuo</td>
-        </tr>
-        <tr>
-          <td>Estado</td>
-          <td>Stateless + store externo</td>
-          <td>Sessão gorda em memória de processo</td>
-        </tr>
-        <tr>
-          <td>Custo depois de aquecer</td>
-          <td>Ainda menor que container sempre no ar</td>
-          <td>Provisioned ≈ ou &gt; Fargate estável</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h2>O que eu exijo ver antes do “sim”</h2>
-    <p>Decisão sem telemetria é opinião. Para feature de IA em Lambda, peço no mínimo:</p>
-    <ol>
-      <li><strong>Curva de cold start</strong> por horário, não só média. Média esconde a manhã.</li>
-      <li><strong>Tempo até o primeiro token</strong> (ou primeira evidência na UI), separado de tempo total da resposta.</li>
-      <li><strong>Taxa de abandono</strong> enquanto o spinner está na tela, cruzada com cold versus warm.</li>
-      <li><strong>Timeout e erro 5xx</strong> da função versus erro do provedor do modelo. Misturar os dois no mesmo alarmismo atrasa a correção.</li>
-      <li><strong>Custo mensal projetado</strong> com e sem provisioned concurrency / SnapStart, lado a lado com Fargate mínimo viável.</li>
-      <li><strong>Teste de carga no caminho frio.</strong> Suíte que só acerta função quente aprova arquitetura que falha no primeiro usuário do dia.</li>
-    </ol>
-    <p>Isso é Quality Engineering aplicado à escolha de compute: o gate não é “subiu”. É “o funil aguenta o jeito que subiu”.</p>
-
-    <h2>Anti-padrões que eu já vi queimar time</h2>
-    <ul>
-      <li>Demo local sem cold start como prova de UX.</li>
-      <li>Meter LangChain + meia internet no pacote da função e culpar o Bedrock.</li>
-      <li>Timeout de API Gateway em 29 s com modelo que às vezes pensa em 35 s, sem streaming e sem fila.</li>
-      <li>Usar Lambda porque “é moderno” em workload 24/7 estável, e descobrir o custo só no terceiro mês.</li>
-      <li>Tratar Durable Functions como desculpa para não desenhar estado: ainda precisa idempotência, retry e o que fazer quando o passo 3 falha.</li>
-      <li>Teste de qualidade da IA só em staging com função sempre quente por causa de health check eterno.</li>
-    </ul>
-
-    <h2>Cinco checagens antes do próximo deploy de IA</h2>
-    <ol>
-      <li>Escreva o orçamento de UX: quantos ms até a primeira palavra, em horário calmo e em pico. Assinado por produto.</li>
-      <li>Meça 72 horas de cold versus warm em staging com tráfego sintético que imita silêncio noturno.</li>
-      <li>Se for chat, entregue streaming de verdade até a UI. Sem streaming, não discuta micro-otimização de modelo.</li>
-      <li>Faça a conta Lambda crua × Lambda aquecida × Fargate mínimo. Inclua abandono, não só compute.</li>
-      <li>Se o fluxo tem espera humana ou etapa longa, avalie Durable Functions ou orquestrador explícito. Não estique o handler síncrono.</li>
-    </ol>
-
-    <p>IA na nuvem não falha só por prompt ruim. Falha quando o caminho até o modelo mente no demo e cobra no funil. Lambda é ótima orquestradora. Péssima desculpa para não medir a primeira impressão do usuário.</p>
+    <h2>Se for decidir isso na próxima sprint</h2>
+    <p>Peça a produto o orçamento em milissegundos até a primeira palavra, em horário calmo e em pico, por escrito. Rode dois ou três dias de frio versus quente num ambiente que imite a noite quieta. Se for chat, ponha streaming até a interface antes de discutir micro-otimização de modelo. Faça a conta Lambda crua, Lambda aquecida e Fargate mínimo, com abandono dentro da planilha. Se o fluxo tem espera humana, desenhe pausa de verdade — Durable Functions ou orquestrador — em vez de esticar o handler.</p>
+    <p>IA na nuvem não falha só por prompt ruim. Falha quando o caminho até o modelo mente no demo e cobra no funil. Lambda é ótima orquestradora. Péssima desculpa para não olhar a primeira impressão do usuário.</p>
 
     <div class="article__foot">
       <a href="../index.html#artigos">← Voltar aos artigos</a>
