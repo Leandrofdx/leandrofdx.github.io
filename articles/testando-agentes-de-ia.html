@@ -146,7 +146,7 @@ budget: {max_steps: 8, max_tokens: 40000}</code></pre>
     <p>Para rodar 1.200 episódios por noite, as ferramentas não podem ser as de produção, nem as de staging compartilhado. Eu uso três tipos de dublê, cada um para uma coisa.</p>
     <ul>
       <li><strong>Fake determinístico:</strong> implementação em memória com o mesmo schema da ferramenta real e as regras de negócio essenciais. <code>issue_refund</code> grava numa tabela local, rejeita valor maior que o item, devolve um id de reembolso. É o que permite asserção de estado e diff. A maior parte da suíte roda sobre fakes.</li>
-      <li><strong>Resposta gravada:</strong> capturo respostas reais de staging uma vez e reproduzo. Serve para realismo de payload. Risco: envelhece. Regravo todo mês e comparo a forma com o schema atual, o mesmo raciocínio de <a href="contract-testing-em-apis.html">contract testing</a>.</li>
+      <li><strong>Resposta gravada:</strong> capturo respostas reais de staging uma vez e reproduzo. Serve para realismo de payload. Risco: envelhece. Regravo todo mês e comparo a forma com o schema atual do provedor.</li>
       <li><strong>Injeção de falha:</strong> o fake recebe uma instrução do cenário para falhar de um jeito específico, numa chamada específica.</li>
     </ul>
     <p>A injeção de falha é onde mais encontro bug. Para cada falha, eu escrevo o comportamento esperado antes de rodar:</p>
