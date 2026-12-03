@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Acessibilidade: qualidade que a auditoria não vê sozinha — Leandro Lima</title>
-  <meta name="description" content="Acessibilidade como qualidade de produto: por que o scanner verde não garante jornada usável, risco de exclusão e legal, o que o CI pega e o que exige teclado e leitor de tela, prioridade P0 a P2, design system como raiz e sessão assistida trimestral." />
+  <title>O app tirou 98 na auditoria. A cliente cega precisou de ajuda para pagar — Leandro Lima</title>
+  <meta name="description" content="Acessibilidade como qualidade de produto: por que a nota da auditoria automática não garante compra concluída, o que a LBI e a ABNT NBR 17225 pedem, como medir a fatia do funil, teste funcional que tropeça no defeito, prioridade pela jornada, design system como raiz e sessão paga com quem usa tecnologia assistiva." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
   <link rel="stylesheet" href="../covers.css?v=16" />
@@ -22,149 +22,129 @@
       <span class="cover__c"></span>
     </div>
     <span class="article__tag">Acessibilidade</span>
-    <h1>Acessibilidade: qualidade que a auditoria não vê sozinha</h1>
-    <p class="article__meta">Leitura ~18 min · Quality Engineering</p>
+    <h1>O app tirou 98 na auditoria. A cliente cega precisou de ajuda para pagar</h1>
+    <p class="article__meta">Leitura ~17 min · Quality Engineering</p>
 
-    <p>Pipeline do checkout verde, inclusive o job de a11y: zero violações críticas no scanner. No SAC, no mesmo dia, o relato de uma cliente cega: tentou comprar três vezes com leitor de tela. Chega ao carrinho, toca em "Finalizar", o leitor anuncia só "botão". Não dá para saber se é pagar, remover ou voltar. Arrisca. Abre modal de endereço; o foco fica na página de trás e o leitor lê o rodapé. Fecha o app. Compra no concorrente.</p>
-    <p>Nenhuma dessas falhas era invisível. O botão tinha só um ícone, sem nome acessível, mas o ícone estava dentro de um componente que o scanner não renderizou naquele estado. O modal estava correto no HTML estático; o problema era o foco que o JavaScript não movia. A auditoria automática olhou a página. Não percorreu a jornada.</p>
-    <p>Esse é o ponto deste texto. Acessibilidade não é item de compliance que se resolve com relatório. É qualidade de produto: a pergunta é se uma pessoa consegue concluir a tarefa, não se a página passou num conjunto de regras.</p>
+    <p>O relatório da auditoria automática chegou numa segunda: nota 98 de 100 para o app da rede de farmácias, nenhum problema crítico. Na quinta, o atendimento repassou uma ligação. Uma cliente cega, que comprava todo mês o mesmo remédio de uso contínuo pelo app, não conseguia mais desde a última versão. Na tela de pagamento, o leitor de tela anunciava “botão, botão, botão”. Ao escolher o endereço de entrega, a leitura pulava para o rodapé. Ela pediu para a vizinha terminar a compra. Depois ligou para avisar que ia voltar a comprar na loja física, a duas conduções de casa.</p>
+    <p>Ninguém mentiu no relatório. A ferramenta avaliou a tela de entrada, do jeito que ela carrega, e ali estava tudo certo. Os três botões mudos nasceram de uma troca de texto por ícone, feita para caber em celular pequeno. A escolha de endereço era uma janela que abria por cima da página sem levar a atenção do leitor junto. Nada disso existe na tela inicial. Existe no meio da compra, que é exatamente onde a pessoa está quando desiste.</p>
+    <p>Costumo tratar acessibilidade como trato pagamento ou desempenho: qualidade de produto, medida por uma pergunta só. A pessoa conseguiu terminar o que veio fazer? Conformidade com norma importa, e vou falar dela com cuidado. Mas ela costuma ser consequência de um produto usável, e quase nunca o caminho inverso.</p>
 
     <div class="callout">
-      <p>Scanner verde mede o que a página declara. A jornada mede o que a pessoa consegue fazer. Só a segunda paga a conta.</p>
+      <p>A nota da auditoria mede a tela parada. A cliente usa a tela andando.</p>
     </div>
 
-    <h2>O vocabulário mínimo</h2>
-    <p>Antes de falar de estratégia, quatro termos que vão aparecer o tempo todo.</p>
-    <p><strong>Tecnologia assistiva</strong> é qualquer software ou hardware que a pessoa usa para interagir com a interface de outro jeito: leitor de tela (NVDA e JAWS no Windows, VoiceOver no Mac e iPhone, TalkBack no Android), ampliador, controle por voz, teclado alternativo, switch. O leitor de tela transforma a interface em fala ou braille e deixa a pessoa navegar por elementos, não por pixels.</p>
-    <p><strong>Nome acessível</strong> é o texto que a tecnologia assistiva anuncia para um elemento. Num botão com a palavra "Pagar", o nome é "Pagar". Num botão só com ícone de lixeira, o nome é vazio, a não ser que alguém declare um, por exemplo com <code>aria-label="Remover item"</code>. Sem nome, o leitor diz "botão" e a pessoa adivinha.</p>
-    <p><strong>Papel e estado</strong> dizem o que o elemento é (botão, link, caixa de seleção, aba) e em que situação está (marcado, expandido, desabilitado). Uma <code>div</code> estilizada como botão parece botão para quem vê, mas para o leitor de tela é texto solto, não recebe foco por teclado e não reage ao Enter.</p>
-    <p><strong>WCAG</strong> são as diretrizes de acessibilidade para conteúdo web, mantidas pelo W3C. Organizadas em critérios com níveis A, AA e AAA. AA é o patamar que a maioria das leis e contratos exige. No Brasil, a Lei Brasileira de Inclusão (13.146/2015) obriga sites de empresas com sede ou representação no país a serem acessíveis, e a referência técnica usual é WCAG nível AA.</p>
-    <p>Com isso dá para separar duas coisas que costumam ser misturadas: <strong>conformidade</strong> (a página atende aos critérios) e <strong>usabilidade acessível</strong> (a pessoa conclui a tarefa). A primeira é necessária. A segunda é o que importa.</p>
+    <h2>Quatro palavras antes de qualquer ferramenta</h2>
+    <p>Tudo o que vem depois depende de quatro ideias. Vale defini-las antes, porque o time costuma usá-las sem combinar o que significam.</p>
+    <p><strong>Tecnologia assistiva</strong> é o que a pessoa usa para operar a interface de outro jeito. O exemplo mais conhecido é o leitor de tela, que transforma a interface em fala ou braille e deixa navegar por elementos em vez de pixels: VoiceOver no iPhone e no Mac, TalkBack no Android, NVDA e JAWS no Windows. Mas a lista é maior: ampliação, fonte aumentada nas configurações do celular, controle por voz, navegação só por teclado, acionadores (<em>switch</em>) para quem tem limitação motora.</p>
+    <p><strong>Nome acessível</strong> é o texto que essa tecnologia anuncia para um elemento. Um botão escrito “Pagar” tem nome “Pagar”. Um botão que é só o desenho de uma lixeira tem nome vazio, a menos que alguém declare um, por exemplo <code>aria-label="Remover item"</code> na web ou <code>accessibilityLabel</code> no iOS. Sem nome, o leitor diz “botão” e a pessoa aposta.</p>
+    <p><strong>Papel e estado</strong> dizem o que o elemento é (botão, link, caixa de seleção, aba) e como está (marcado, expandido, desabilitado). Uma <code>div</code> pintada de botão parece botão para quem enxerga. Para o leitor de tela é texto solto, que não recebe foco e não reage ao Enter.</p>
+    <p><strong>Foco</strong> é o ponto da interface que vai receber a próxima ação de quem não usa mouse ou toque direto. Quem enxerga e clica nem sabe que ele existe. Para quem navega por teclado ou leitor de tela, perder o foco é parecido com alguém apagar a luz e trocar os móveis de lugar. A janela de endereço da cliente abriu, mas o foco ficou na página de trás. Para ela, a janela não existia.</p>
 
-    <h2>Visão de risco: impacto, probabilidade, detectabilidade</h2>
-    <p>Trato acessibilidade com a mesma lente de qualquer risco de release.</p>
+    <h2>O que a lei e a norma pedem, sem exagero</h2>
+    <p>Não sou advogado, e vale revisar esta parte com o jurídico da empresa. Mas um mapa básico ajuda QE a conversar com produto sem susto e sem descaso.</p>
+    <p>A <strong>Lei Brasileira de Inclusão</strong> (Lei 13.146/2015), no artigo 63, torna obrigatória a acessibilidade nos sites mantidos por empresas com sede ou representação comercial no país e por órgãos de governo, “conforme as melhores práticas e diretrizes de acessibilidade adotadas internacionalmente”. O texto fala de sites. Para app, minha leitura prudente é a mesma: se o serviço é vendido pelo app, a barreira no app é a mesma barreira.</p>
+    <p>Durante anos, “melhores práticas internacionais” ficou vago. Em março de 2025 a ABNT publicou a <strong>NBR 17225</strong>, primeira norma brasileira de requisitos para conteúdo e aplicações web. Ela é construída sobre a <strong>WCAG 2.2</strong>, as diretrizes de acessibilidade do W3C, e organiza 146 itens: 96 requisitos (os critérios de nível A e AA da WCAG) e 50 recomendações (nível AAA). A conformidade que a norma chama de regular equivale, na prática, a atender WCAG 2.2 nível AA. Para quem trabalha com governo federal, o eMAG continua sendo a referência do setor público.</p>
+    <p>Se a empresa vende para consumidores na União Europeia, existe mais uma camada: o <em>European Accessibility Act</em>, em vigor desde 28 de junho de 2025, que alcança comércio eletrônico e serviços bancários.</p>
+    <p>Na prática que vejo, o risco jurídico raramente chega como multa direta por critério descumprido. Chega como reclamação no Procon ou no consumidor.gov.br, inquérito do Ministério Público, cláusula de edital público ou de contrato com cliente corporativo que exige conformidade e pede evidência. Por isso evidência guardada (o que foi testado, quando, com qual resultado) vale tanto quanto a correção.</p>
+    <p>Da WCAG 2.2, cinco critérios novos merecem atenção de QE, porque aparecem em teste de jornada e quase nunca em teste de componente:</p>
     <ul>
-      <li><strong>Impacto (I):</strong> três camadas. Exclusão: a pessoa não compra, não abre a conta, não marca a consulta. Legal: reclamação no Procon, ação civil pública do Ministério Público, processo individual, cláusula de contrato público ou B2B que exige conformidade. Reputação: o caso que viraliza é sempre o de uma pessoa concreta que não conseguiu fazer algo básico.</li>
-      <li><strong>Probabilidade (P):</strong> alta em aplicações de página única com modal, menu suspenso, carrossel, formulário com validação dinâmica e componente customizado. Sobe a cada vez que o design system troca texto por ícone ou cria um controle que não é elemento nativo.</li>
-      <li><strong>Detectabilidade (D):</strong> baixa se a única barreira é o scanner. Média com checklist de teclado no PR. Alta com sessão periódica de pessoas que usam tecnologia assistiva no dia a dia.</li>
+      <li><strong>Foco não encoberto</strong> (2.4.11, AA): o campo focado não pode ficar inteiramente escondido. O caso clássico é a barra fixa “Finalizar compra” ou o aviso de cookies cobrindo o campo de CEP quando a pessoa chega nele pelo teclado.</li>
+      <li><strong>Tamanho mínimo do alvo</strong> (2.5.8, AA): área de toque de pelo menos 24 por 24 pixels CSS, com exceções. O “x” de remover cupom com 16 pixels falha aqui, e quem tem tremor nas mãos sente.</li>
+      <li><strong>Autenticação acessível</strong> (3.3.8, AA): não exigir teste cognitivo para entrar. Bloquear colar senha ou o código recebido por SMS, ou exigir quebra-cabeça sem alternativa, falha.</li>
+      <li><strong>Entrada redundante</strong> (3.3.7, A): não pedir de novo, no mesmo processo, o que a pessoa já informou. Endereço digitado no passo 1 e exigido de novo no passo 3 é falha, e é também abandono para qualquer pessoa.</li>
+      <li><strong>Movimentos de arrastar</strong> (2.5.7, AA): se a ação exige arrastar, precisa haver alternativa com toque simples. Seletor de horário de entrega só por deslizar não passa.</li>
     </ul>
-    <p>Pontuando de 1 a 5, com D invertido (5 = difícil de perceber): checkout com botão de ícone sem nome e só scanner no CI fica em I=5, P=4, D=4, ou 80 de 125. A mesma jornada com teclado no PR e sessão assistida trimestral cai para D=2: 40. O código é o mesmo. O que mudou foi a chance de alguém ver o problema antes da cliente.</p>
-    <p>Um número para colocar na mesa: o IBGE (PNS 2019) estimou cerca de 17 milhões de pessoas com deficiência no Brasil, perto de 8% da população com dois anos ou mais. Some idosos com baixa visão, pessoas com lesão temporária no braço e quem usa o celular sob sol forte. Acessibilidade não é nicho. É uma fatia relevante do funil que o produto está jogando fora sem saber.</p>
+    <p>Um aviso que economiza dinheiro: desconfie de widget que promete “site acessível com uma linha de código”. Esses complementos sobrepostos (<em>overlays</em>) não corrigem a estrutura da página e com frequência atrapalham quem já usa leitor de tela. Em 2025, a FTC, órgão de defesa do consumidor dos Estados Unidos, fechou acordo de US$ 1 milhão com a accessiBe por anunciar que seu widget deixava sites em conformidade com a WCAG de forma automática.</p>
 
-    <h2>O que a automação pega, e o que não pega</h2>
-    <p>Scanner automatizado (axe-core, Lighthouse, Pa11y e similares) carrega a página, lê a árvore de acessibilidade e aplica regras. É barato, rápido e pega uma classe de defeito com precisão. Estudos de ferramentas do próprio mercado costumam estimar que regras automáticas cobrem algo entre 30% e 57% dos problemas de WCAG, dependendo de como se conta. O resto exige julgamento ou interação.</p>
+    <h2>De que tamanho é essa fatia do funil</h2>
+    <p>No Censo 2022, o IBGE contou 14,4 milhões de pessoas com deficiência, 7,3% da população com 2 anos ou mais. A dificuldade mais comum é a de enxergar: 7,9 milhões de pessoas que não conseguem ou têm muita dificuldade, mesmo de óculos. E o Censo só conta dificuldade permanente e severa. Fora dele ficam quem aumenta a fonte do celular depois dos 50, quem está com o braço engessado por seis semanas, quem tenta pagar na rua com sol batendo na tela.</p>
+    <p>Não uso esse número para inflar projeção de receita. Uso para tirar acessibilidade da gaveta de “nicho”. O argumento que mais mexe com produto, no entanto, costuma vir dos próprios dados.</p>
+    <p>No app da farmácia, propus medir a conversão separando sessões com leitor de tela ligado. O sistema operacional informa isso ao app (<code>isVoiceOverRunning</code> no iOS, o estado de exploração por toque no Android), assim como o tamanho de fonte escolhido. Um cuidado sério: informação que permite inferir deficiência pode ser lida como dado de saúde, que a LGPD trata como dado sensível. Combinamos com o encarregado de dados medir só de forma agregada, sem ligar a métrica a cliente nenhum.</p>
+    <p>O resultado de um mês: do carrinho ao pagamento concluído, 62% de conversão no geral e 9% nas sessões com leitor de tela. Quase uma em cada cinco sessões no Android usava fonte acima do padrão, e nelas o botão de pagar ficava parcialmente fora da tela em aparelhos menores. A ligação da cliente tinha comovido o time. O 9% colocou o assunto no planejamento do trimestre. As duas coisas foram necessárias.</p>
 
-    <h3>O que o CI pega bem</h3>
+    <h2>O que o robô enxerga, e onde ele para</h2>
+    <p>Scanner automático (axe-core, Lighthouse, WAVE, Pa11y e parecidos) carrega a página, lê a árvore de acessibilidade e aplica regras. É rápido, barato e preciso no que se propõe. O retrato da web que ele produz é duro: no levantamento WebAIM Million de fevereiro de 2026, 95,9% das páginas iniciais do milhão de sites mais acessados tinham falha de WCAG detectável por máquina, com média de 56 erros por página. Contraste baixo de texto aparecia em 83,9% delas.</p>
+    <p>Mas detectável por máquina é um subconjunto. A Deque, que mantém o axe-core, analisou mais de dois mil laudos de auditoria e estimou que testes automáticos cobrem cerca de 57% dos problemas quando se conta por volume de ocorrências. Contando por critério da WCAG, a fatia decidível por máquina cai para algo entre 30% e 40%. Nos dois jeitos, a maior parte das perguntas importantes fica de fora.</p>
+    <p>O que o scanner costuma pegar bem: imagem sem texto alternativo, contraste abaixo de 4,5:1 (ou 3:1 em texto grande), campo sem rótulo, botão sem nome no estado em que foi renderizado, ARIA inválido, idioma não declarado, títulos fora de hierarquia.</p>
+    <p>O que ele não pega, e onde a cliente travou:</p>
     <ul>
-      <li>Imagem sem texto alternativo.</li>
-      <li>Contraste de texto abaixo de 4,5:1 (ou 3:1 para texto grande).</li>
-      <li>Campo de formulário sem rótulo associado.</li>
-      <li>Botão ou link sem nome acessível, <em>no estado em que a página foi renderizada</em>.</li>
-      <li>Atributo ARIA inválido ou papel incompatível.</li>
-      <li>Idioma da página não declarado, IDs duplicados, hierarquia de títulos quebrada.</li>
+      <li><strong>Ordem de foco.</strong> O scanner sabe que o elemento recebe foco. Não sabe que o Tab sai do campo de CEP e cai no rodapé.</li>
+      <li><strong>Foco preso ou perdido.</strong> Janela que abre sem receber o foco, ou que fecha e devolve a pessoa ao topo da página.</li>
+      <li><strong>Nome que existe mas não diz nada.</strong> Cinco botões chamados “Clique aqui” passam na regra. Para quem ouve, é ruído.</li>
+      <li><strong>Mudança na tela sem anúncio.</strong> Erro de cartão que aparece em vermelho e o leitor não fala. Aviso de “item adicionado” que some em dois segundos.</li>
+      <li><strong>Estados que só existem depois de interagir.</strong> Passo dois do pagamento, menu aberto, mensagem de receita recusada. Se o teste não chega lá, o scanner não vê.</li>
     </ul>
 
-    <h3>O que o CI não pega</h3>
+    <h2>Fazer o teste funcional tropeçar no defeito</h2>
+    <p>A automação que mais rende em acessibilidade não é um job novo. É mudar o jeito como os testes que já existem enxergam a tela.</p>
+    <p><strong>Localizar elementos pelo que eles anunciam.</strong> Em vez de achar o botão por classe CSS ou identificador interno, o teste procura pelo papel e pelo nome, do mesmo jeito que um leitor de tela faria. No Playwright, isso é <code>getByRole('button', { name: 'Finalizar compra' })</code>. Se o nome some numa refatoração, o teste funcional quebra, e acessibilidade vira efeito colateral de um seletor bem escolhido. No app da farmácia, trocar 212 seletores da jornada de compra quebrou 31 testes. Os 31 eram controles sem nome ou com nome errado. Foi o maior lote de achados do trimestre, e veio de uma refatoração de teste.</p>
+    <p><strong>Rodar o scanner em cada passo da jornada.</strong> Com a integração do axe no teste ponta a ponta (<code>@axe-core/playwright</code>, por exemplo), a checagem roda depois de abrir o carrinho, com a janela de endereço aberta, no passo de pagamento e na mensagem de cartão recusado. Quatro chamadas a mais num teste existente custam segundos e cobrem justamente os estados que a auditoria da tela inicial não via.</p>
+    <p><strong>Um roteiro só de teclado nas jornadas principais.</strong> Um teste que conclui a compra usando apenas Tab, Shift+Tab, Enter, Espaço e Esc. Se precisar de clique, falha. Não substitui gente, mas segura regressão de foco.</p>
+    <p><strong>No celular, as ferramentas da própria plataforma.</strong> No iOS, desde o Xcode 15, o XCUITest tem <code>performAccessibilityAudit()</code>, que roda verificações na tela em que o teste está. No Android, o Espresso aceita <code>AccessibilityChecks.enable()</code>, que avalia cada tela tocada pelo teste, e o app Accessibility Scanner ajuda na exploração manual. Mesma lógica da web: a verificação acompanha a jornada.</p>
+    <p><strong>No componente, antes da tela.</strong> Cada componente do design system com exemplos isolados de todos os estados (o Storybook é o mais comum) e o scanner rodando em todos, no pedido de mudança do próprio design system. É o ponto mais barato para pegar defeito, como a próxima história mostra.</p>
+
+    <h2>Dez minutos sem mouse, uma tarde com leitor de tela</h2>
+    <p>Mesmo com tudo isso, uma parte só gente resolve. O primeiro nível qualquer pessoa do time consegue fazer: tirar o mouse da mesa e tentar concluir a jornada.</p>
     <ul>
-      <li><strong>Ordem de foco lógica.</strong> O scanner sabe que o elemento recebe foco. Não sabe se o Tab salta do campo de CEP para o rodapé.</li>
-      <li><strong>Foco preso ou perdido.</strong> Modal que abre e não recebe foco; modal que fecha e joga o foco para o topo da página.</li>
-      <li><strong>Nome que existe mas é inútil.</strong> Cinco botões com <code>aria-label="Clique aqui"</code> passam na regra. Para quem ouve, é ruído.</li>
-      <li><strong>Mudança dinâmica não anunciada.</strong> Erro de validação que aparece em vermelho e o leitor não fala. Toast de "item adicionado" que some em dois segundos.</li>
-      <li><strong>Estados que só existem depois de interagir.</strong> Menu expandido, passo dois do checkout, erro de pagamento. Se o teste não chega lá, o scanner não vê.</li>
-      <li><strong>Experiência real com o leitor.</strong> O conteúdo é anunciado na ordem certa, com contexto suficiente, sem repetir o mesmo rótulo dez vezes?</li>
+      <li>Dá para chegar a todos os controles com Tab, na ordem que a tela sugere?</li>
+      <li>O foco aparece sempre? Se o design tirou o contorno padrão, colocou outra marca no lugar?</li>
+      <li>A janela sobreposta recebe o foco ao abrir, mantém o foco dentro dela, fecha com Esc e devolve a pessoa para onde estava?</li>
+      <li>Com zoom de 200% no navegador, ou fonte no máximo nas configurações do celular, a jornada continua possível sem conteúdo cortado?</li>
+      <li>No celular, com VoiceOver ou TalkBack ligado, deslizar para a direita percorre a tela numa ordem que faz sentido?</li>
     </ul>
-    <p>É essa diferença que explica a cena do começo. O scanner rodou na página do carrinho no estado inicial. O botão com ícone vivia num componente renderizado depois de uma chamada assíncrona. O modal só existia depois do clique. Verde honesto, cobertura incompleta.</p>
+    <p>Aprender o básico de um leitor de tela leva uma tarde. VoiceOver vem no Mac e no iPhone; NVDA é gratuito no Windows. O objetivo não é simular a experiência de quem usa há anos. É pegar os defeitos grosseiros: botão anunciado só como “botão”, campo sem rótulo, erro não falado, leitura fora de ordem.</p>
+    <p>Vale ser honesto sobre o limite. Um time que enxerga, testando com leitor de tela, acha os buracos grandes e deixa passar boa parte do resto. Quem usa todo dia navega por títulos, pula blocos inteiros, usa o rotor do VoiceOver e atalhos que nenhum de nós conhece. Já vi uma pessoa cega achar em vinte minutos um problema que o time tinha testado três vezes sem perceber: o mesmo rótulo “Selecionar” repetido em doze opções de entrega. Por isso existe o terceiro nível, mais adiante.</p>
 
-    <h3>Como monto a automação para cobrir mais</h3>
+    <h2>Prioridade pela jornada, não pela regra</h2>
+    <p>O erro mais caro em backlog de acessibilidade é tratar 300 achados como iguais. Uso três níveis, com critério baseado no que a pessoa consegue fazer, não na regra violada.</p>
+    <p><strong>P0 bloqueia a conclusão de uma jornada de receita ou de direito.</strong> A pessoa não consegue comprar, enviar a receita, cadastrar, cancelar ou acessar o próprio dado. Bloqueia a versão. Exemplos: botão de pagar sem nome; janela de endereço que não recebe foco; campo de CPF que só funciona com toque preciso.</p>
+    <p><strong>P1 dificulta, mas existe contorno.</strong> A pessoa conclui, com esforço desproporcional. Entra na sprint atual ou na seguinte. Exemplos: erro de validação não anunciado, mas o campo fica marcado como inválido; ordem de foco confusa que ainda chega ao fim.</p>
+    <p><strong>P2 incomoda ou está fora das jornadas principais.</strong> Vai para o backlog com dono e prazo. Exemplos: título fora de ordem numa página institucional; contraste baixo no rodapé.</p>
+    <p>Uma auditoria externa entregou 287 achados para o app da farmácia, ordenados por tela. Antes de distribuir para os squads, cruzei cada achado com as cinco jornadas que mais importavam: comprar remédio de uso contínuo, enviar receita digital, renovar a assinatura de entrega mensal, cancelar pedido e consultar status. Ficaram 11 P0, 38 P1 e 238 P2. Os 11 foram corrigidos em duas sprints. Na ordem do relatório, o botão de enviar receita sem nome estaria na página 41.</p>
+    <p>O mesmo defeito pode ter prioridades diferentes. Contraste baixo no botão de confirmar pagamento é P0 para quem tem baixa visão. No rodapé, P2. A regra é igual. O risco não.</p>
+
+    <h2>Um componente, quarenta e três telas</h2>
+    <p>Em produto com design system, a maior parte dos defeitos de acessibilidade não nasce na tela. Nasce no componente e se multiplica em cada lugar que o usa.</p>
+    <p>Os botões mudos da cliente vieram daí. O time de design system criou uma variante do botão primário só com ícone, para caber em telas pequenas. O componente aceitava um rótulo opcional, e ninguém tornou o rótulo obrigatório nessa variante. Em três semanas, 43 telas adotaram o botão novo. O scanner por página abriu 43 tickets parecidos em cinco squads. Cada squad corrigiu do seu jeito (ou não corrigiu), e dois tickets foram fechados como “não reproduz” porque o testador não usou leitor de tela.</p>
+    <p>A correção de raiz levou meio dia: na variante só com ícone, o rótulo passou a ser obrigatório no tipo do componente, então o código sem ele nem compila; ganhou exemplo isolado no catálogo; e o scanner passou a rodar no pedido de mudança do design system. Os 43 tickets fecharam com uma atualização de versão.</p>
+    <p>A regra que sigo desde então: quando o mesmo achado aparece em três telas ou mais, paro de abrir ticket por tela e abro um no componente, com a prioridade do pior caso. E o design system ganha alguém responsável por acessibilidade, em vez de “o QA olha depois”.</p>
+
+    <h2>Onde isso entra no combinado de pronto</h2>
+    <p>O combinado de pronto (<em>Definition of Done</em>) é a lista de critérios que toda história precisa cumprir para ser considerada entregue. Acessibilidade fora dele vira projeto paralelo, e projeto paralelo costuma morrer na primeira sprint apertada. Auditoria anual em PDF sofre do mesmo mal: em novembro o relatório está bonito; em fevereiro, três versões depois, metade dos achados voltou e ninguém percebeu.</p>
+    <p>Para histórias de interface que tocam jornada P0 ou P1, o que costumo propor:</p>
     <ol>
-      <li><strong>Scanner dentro do e2e, não só na página estática.</strong> Rodo a verificação depois de cada passo da jornada crítica: carrinho, modal de endereço aberto, passo de pagamento, mensagem de erro de cartão. Cinco checagens a mais num teste existente custam segundos.</li>
-      <li><strong>Teste de teclado automatizado nas jornadas P0.</strong> Script que só usa Tab, Shift+Tab, Enter, Espaço e Escape para concluir o checkout. Se precisar de clique para avançar, falha. Não substitui o humano, mas pega regressão de foco.</li>
-      <li><strong>Asserção de nome acessível nos controles da jornada.</strong> Em vez de localizar o botão por classe CSS, localizo por papel e nome, como "botão Finalizar compra". Se o nome some, o próprio teste funcional quebra. Acessibilidade vira efeito colateral do seletor certo.</li>
-      <li><strong>Regras no nível do componente.</strong> Cada componente do design system tem histórias (exemplos isolados) de todos os estados e o scanner roda em todas. É o lugar mais barato para pegar defeito, como mostro adiante.</li>
+      <li>Scanner sem violação crítica ou séria nos estados novos, inclusive os que só aparecem depois de interagir.</li>
+      <li>Jornada concluível só com teclado (ou só com leitor de tela, no celular), com foco visível em todos os passos.</li>
+      <li>Todo controle interativo novo com nome que faz sentido, verificado pelo seletor do teste funcional.</li>
+      <li>Mensagens de erro e confirmação anunciadas pelo leitor de tela, numa verificação manual rápida.</li>
+    </ol>
+    <p>Fora das jornadas principais, ficam os itens 1 e 3. Proporcional ao risco, como qualquer critério de qualidade. Na prática, isso soma de 15 a 30 minutos por história de interface. Responder a uma reclamação formal costuma custar dias, contando jurídico, atendimento e comunicação.</p>
+    <p>E uma meta que ajuda: em vez de “zero violações no scanner”, que vira caça a falso positivo e desligamento de regra, “zero P0 aberto nas jornadas principais”.</p>
+
+    <h2>Pagar quem usa de verdade</h2>
+    <p>Uma vez por trimestre, vale contratar duas ou três pessoas que usam tecnologia assistiva no dia a dia. Idealmente uma pessoa cega com leitor de tela, uma com baixa visão usando ampliação ou fonte grande e uma que navega por teclado ou acionador por limitação motora. Existem consultorias e associações que intermediam esse trabalho. Pague de forma justa. É trabalho especializado, não favor.</p>
+    <p>O formato que tem funcionado comigo:</p>
+    <ol>
+      <li><strong>Três jornadas</strong> entre as de maior receita ou maior impacto de direito.</li>
+      <li><strong>Cada pessoa no próprio aparelho</strong>, com a própria configuração. O ambiente real dela é o teste.</li>
+      <li><strong>O time observa sem ajudar.</strong> Design, desenvolvimento e produto na chamada, câmera desligada. A frase que mais muda um time é ouvir alguém dizer, com calma, “aqui eu desistiria”.</li>
+      <li><strong>Três números por jornada:</strong> concluiu ou não, quanto tempo levou, quantas vezes precisou voltar.</li>
+      <li><strong>Classificação P0 a P2 no mesmo dia</strong>, cruzando com o que a automação e o teste de teclado já sabiam. O que só a sessão achou vira regra nova ou passo novo no roteiro.</li>
+    </ol>
+    <p>Na primeira sessão do app da farmácia, a pessoa cega levou 14 minutos para comprar um remédio que um cliente vidente compra em 3. Travou na escolha de horário de entrega (uma grade de <code>div</code> sem papel nem estado) e no campo de cupom, cujo erro aparecia só em cor. Os dois estavam fora do alcance do scanner. Corrigidos, a sessão seguinte mediu 6 minutos. O número foi para o painel de qualidade do trimestre, ao lado de conversão e tempo de resposta.</p>
+    <p>Uma sessão dessas, com três pessoas, preparação e duas horas de observação, raramente custa mais que uma semana de um engenheiro. É o melhor sinal por real investido que conheço nesse tema.</p>
+
+    <h2>Até a próxima versão chegar à loja de apps</h2>
+    <ol>
+      <li>Escolha as três jornadas que mais importam para receita ou direito e trate cada uma como P0 de acessibilidade.</li>
+      <li>Troque os seletores dos testes dessas jornadas para papel e nome. O que quebrar já é achado, com ticket aberto.</li>
+      <li>Ligue o scanner dentro do teste ponta a ponta, depois de cada passo e com as janelas sobrepostas abertas; no celular, a auditoria do XCUITest ou do Espresso.</li>
+      <li>Faça os dez minutos sem mouse em cada jornada e, no celular, uma passada com VoiceOver e TalkBack. Bloqueio vira P0.</li>
+      <li>Liste os cinco componentes do design system mais usados nessas jornadas, verifique nome, foco e estado, e dê um responsável de acessibilidade ao design system.</li>
+      <li>Combine com o encarregado de dados uma métrica agregada de conversão com tecnologia assistiva ligada, e agende a primeira sessão paga para dentro de 90 dias.</li>
     </ol>
 
-    <h2>O que exige pessoa: teclado e tecnologia assistiva</h2>
-    <p>Mesmo com tudo acima, há uma parte que só gente resolve. Divido em dois níveis.</p>
-
-    <h3>Smoke de teclado, feito pelo time</h3>
-    <p>Qualquer QE ou dev consegue fazer em dez minutos por jornada. Tiro o mouse da mesa e tento concluir a tarefa.</p>
-    <ul>
-      <li>Consigo chegar a todos os controles com Tab, na ordem em que a tela sugere?</li>
-      <li>O foco é sempre visível? Se o design removeu o contorno, alguém trocou por outra marca?</li>
-      <li>Modal recebe o foco ao abrir, prende o foco dentro enquanto aberto, fecha com Escape e devolve o foco para onde estava?</li>
-      <li>Menus, abas e seletores customizados respondem a setas como o elemento nativo responderia?</li>
-      <li>Com zoom de 200% no navegador, a jornada ainda funciona sem rolagem horizontal e sem conteúdo cortado?</li>
-    </ul>
-
-    <h3>Leitor de tela, com critério</h3>
-    <p>Aprender o básico de um leitor de tela leva uma tarde. VoiceOver no Mac (Cmd+F5) ou NVDA no Windows, gratuito. Não para simular a experiência de quem usa há anos; para pegar os defeitos grosseiros: botão anunciado só como "botão", campo sem rótulo, erro que não é falado, ordem de leitura sem sentido.</p>
-    <p>Eu sou honesto sobre o limite disso. Um time vidente testando com leitor de tela acha uns 60% do que uma pessoa cega acha em meia hora, pela minha experiência. Quem usa no dia a dia navega por títulos, pula blocos, usa atalhos que nenhum de nós conhece. Por isso existe o terceiro nível, a sessão assistida, que descrevo no ritual.</p>
-
-    <h2>Prioridade: P0, P1, P2</h2>
-    <p>O maior erro em backlog de acessibilidade é tratar 400 achados como iguais. Uso três níveis, com critério objetivo baseado na jornada, não na regra violada.</p>
-    <ul>
-      <li><strong>P0: bloqueia a conclusão de uma jornada de receita ou de direito.</strong> A pessoa não consegue comprar, pagar, cadastrar, cancelar, acessar o próprio dado. Bloqueia release. Exemplos: botão de pagar sem nome; modal de endereço que prende o foco fora dele; campo de CPF que só aceita interação por mouse.</li>
-      <li><strong>P1: dificulta, mas existe alternativa ou contorno.</strong> A pessoa conclui, com esforço desproporcional. Entra na sprint corrente ou seguinte. Exemplos: erro de validação não anunciado, mas o campo fica marcado como inválido; ordem de foco confusa que ainda chega ao fim; contraste baixo num texto auxiliar da jornada.</li>
-      <li><strong>P2: incômodo ou fora das jornadas principais.</strong> Vai para o backlog com dono e prazo. Exemplos: imagem decorativa sem texto alternativo vazio; título fora de ordem numa página institucional; contraste baixo no rodapé.</li>
-    </ul>
-    <p><strong>Exemplo 1.</strong> Auditoria externa entregou 312 achados num app de banco. Antes de distribuir para os squads, cruzei cada um com as cinco jornadas principais (login, extrato, Pix, pagamento de boleto, cartão). Resultado: 9 P0, 41 P1, 262 P2. Os 9 P0 foram corrigidos em duas sprints. Se tivéssemos atacado por ordem do relatório, que era por página, levaríamos meses para chegar ao campo de chave Pix sem rótulo.</p>
-    <p>Uma ressalva: o mesmo defeito pode ser P0 numa tela e P2 noutra. Contraste baixo no botão de confirmar pagamento é P0 para quem tem baixa visão. No rodapé, P2. A regra violada é igual; o risco não.</p>
-
-    <h2>Design system: onde a causa raiz costuma morar</h2>
-    <p>Em produto com design system, a maioria dos defeitos de acessibilidade não nasce na tela. Nasce no componente e se multiplica por cada lugar que o usa. Corrigir tela por tela é enxugar gelo.</p>
-    <p><strong>Exemplo 2, a regressão em cascata.</strong> O time de design system trocou o botão primário por uma variante com ícone, para economizar espaço no mobile. O componente aceitava um <code>label</code> opcional. Ninguém marcou como obrigatório na variante só com ícone. Em três semanas, 47 telas adotaram a variante. O scanner, rodando por página, abriu 47 tickets iguais em seis squads diferentes. Cada squad corrigiu (ou não) do seu jeito: uns com <code>aria-label</code>, outros com texto escondido, dois ignoraram.</p>
-    <p>A correção de raiz levou meio dia: tornar o rótulo obrigatório na variante de ícone (o build falha sem ele), adicionar história com o caso no catálogo de componentes e ligar o scanner nas histórias no PR do próprio design system. Os 47 tickets fecharam com uma atualização de versão.</p>
-    <p><strong>Exemplo 3, o modal herdado.</strong> Um componente de modal não devolvia o foco ao elemento de origem quando fechava. Não era bloqueante em lugar nenhum isoladamente; o foco ia para o topo da página. Mas estava em 23 jornadas, incluindo a de remoção de cartão salvo, onde a pessoa perdia o contexto e repetia a ação. Um defeito, 23 lugares, um ponto de correção.</p>
-    <p>A regra que sigo: quando o mesmo achado aparece em três telas ou mais, paro de abrir ticket por tela e abro um no componente, com prioridade do pior caso. E o design system tem dono de acessibilidade, não "o QA olha depois".</p>
-
-    <h2>Embutir no Definition of Done</h2>
-    <p>Definition of Done é o conjunto de critérios que toda história precisa cumprir para ser considerada pronta. Acessibilidade que vive fora dele vira projeto paralelo, e projeto paralelo morre na primeira sprint apertada.</p>
-    <p>O que coloco no DoD de histórias de interface que tocam jornada P0 ou P1:</p>
-    <ol>
-      <li>Scanner sem violação crítica ou séria nos estados novos da tela, incluindo estados que só aparecem após interação.</li>
-      <li>Jornada concluível só com teclado, com foco visível em todos os passos.</li>
-      <li>Todo controle interativo novo tem nome acessível com significado, verificado pelo seletor do teste funcional.</li>
-      <li>Mensagens de erro e confirmação anunciadas pelo leitor de tela (verificação manual rápida com VoiceOver ou NVDA).</li>
-      <li>Se usou componente novo do design system, ele tem história com os estados e scanner rodando.</li>
-    </ol>
-    <p>Para telas fora das jornadas principais, o DoD fica com os itens 1 e 3. Proporcional ao risco, como qualquer outro critério de qualidade. Na prática, isso adiciona de 15 a 30 minutos por história de interface. Corrigir o mesmo defeito depois de uma reclamação formal costuma custar dias, contando jurídico e comunicação.</p>
-
-    <h2>O que não é estratégia de acessibilidade</h2>
-    <p>Muita coisa parece estratégia e só gera papel.</p>
-    <ul>
-      <li><strong>Auditoria anual em PDF sem nada no CI.</strong> Em novembro o relatório está bonito; em fevereiro, três releases depois, metade dos achados voltou e ninguém sabe.</li>
-      <li><strong>Selo ou overlay de acessibilidade.</strong> Widget que promete "tornar o site acessível" com um script. Não corrige estrutura, frequentemente atrapalha o leitor de tela, e já foi citado em ação judicial nos Estados Unidos como prova de que a empresa sabia do problema.</li>
-      <li><strong>Treinamento sem gate.</strong> O time assiste a uma palestra excelente. Nenhum critério muda no DoD. Seis meses depois, tudo igual.</li>
-      <li><strong>Corrigir só o que o scanner aponta.</strong> Contraste perfeito, modal com foco preso. Conformidade parcial com jornada quebrada.</li>
-      <li><strong>Meta de "zero violações".</strong> Vira caça a falso positivo e supressão de regra. Prefiro meta de "zero P0 aberto nas jornadas principais".</li>
-      <li><strong>Acessibilidade como responsabilidade só do QA.</strong> Design decide contraste e foco visível; o design system decide nome e papel; o dev decide foco dinâmico. QE amarra o critério e a evidência, mas não consegue consertar sozinho o que nasce em três outros lugares.</li>
-    </ul>
-
-    <h2>O ritual: sessão assistida trimestral</h2>
-    <p>Uma vez por trimestre, contrato duas a três pessoas que usam tecnologia assistiva no dia a dia: idealmente uma pessoa cega usando leitor de tela, uma pessoa com baixa visão usando ampliação e uma pessoa que navega só por teclado ou switch por limitação motora. Existem consultorias e associações que intermediam isso e pagam as pessoas de forma justa. Pague. É trabalho especializado.</p>
-    <p>Como conduzo:</p>
-    <ol>
-      <li><strong>Escolho três jornadas</strong> entre as de maior receita ou maior impacto de direito (compra, cadastro, cancelamento, consulta de dado pessoal).</li>
-      <li><strong>Cada pessoa tenta concluir cada jornada</strong> no próprio dispositivo, com a própria configuração. Não empresto máquina; o ambiente real dela é o teste.</li>
-      <li><strong>O time observa sem ajudar.</strong> Design, dev e produto na chamada, câmera desligada, sem interromper. A frase que mais muda o time é ouvir alguém dizer "aqui eu desistiria".</li>
-      <li><strong>Registro tempo, pontos de travamento e conclusão</strong> por jornada. Três números simples: concluiu ou não, quanto tempo levou, quantas vezes precisou voltar.</li>
-      <li><strong>Classifico em P0 a P2 no mesmo dia</strong> e cruzo com o que o CI e o smoke de teclado já sabiam. O que a sessão achou e a automação não, vira regra nova ou passo novo no smoke.</li>
-    </ol>
-    <p><strong>Exemplo 4.</strong> Na primeira sessão de um e-commerce de moda, a pessoa cega levou 14 minutos para concluir uma compra que um usuário vidente faz em 3. Travou em dois pontos: o seletor de tamanho (uma grade de <code>div</code> sem papel nem estado) e o campo de cupom, cujo erro aparecia só em cor. Ambos estavam fora do radar do scanner. Corrigidos, a sessão seguinte mediu 6 minutos. O número entrou no painel de qualidade do trimestre, ao lado de conversão e p95.</p>
-    <p>O custo de uma sessão dessas, com três pessoas, preparação e duas horas de observação, raramente passa do custo de uma semana de um engenheiro. É o melhor sinal por real gasto que conheço em acessibilidade.</p>
-
-    <h2>Antes do próximo release passar pelo checkout</h2>
-    <ol>
-      <li>Escolha as três jornadas de maior receita e marque cada uma como P0 para acessibilidade.</li>
-      <li>Rode o scanner dentro do e2e dessas jornadas, depois de cada passo e com modais abertos, não só na página inicial.</li>
-      <li>Troque os seletores dos testes funcionais dessas jornadas para papel e nome acessível. O que quebrar já é achado.</li>
-      <li>Faça o smoke de teclado de dez minutos em cada jornada e registre os bloqueios como P0.</li>
-      <li>Liste os cinco componentes do design system mais usados nessas jornadas e verifique nome, foco e estado em cada um. Nomeie dono de acessibilidade no design system.</li>
-      <li>Coloque os itens de teclado e nome acessível no DoD das histórias de interface que tocam essas jornadas.</li>
-      <li>Agende a primeira sessão assistida para dentro de 90 dias e reserve orçamento para pagar quem participa.</li>
-    </ol>
-
-    <p>A cliente do começo não abriu chamado pedindo conformidade com o critério 4.1.2 da WCAG. Ela queria comprar um presente. Quando a qualidade do produto inclui quem não usa mouse nem enxerga a tela, o relatório verde passa a significar alguma coisa. Antes disso, é só um relatório.</p>
+    <p>A cliente da farmácia não ligou pedindo conformidade com o critério 4.1.2 da WCAG. Ligou para avisar que ia embora. Quando qualidade inclui quem não enxerga a tela nem usa o dedo com precisão, a nota 98 passa a significar alguma coisa. Antes disso, é só um número bonito sobre uma tela parada.</p>
 
     <div class="article__foot">
       <a href="../index.html#artigos">← Voltar aos artigos</a>

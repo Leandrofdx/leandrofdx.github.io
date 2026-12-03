@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Carreira em Quality Engineering: o que sobe o nível de verdade — Leandro Lima</title>
-  <meta name="description" content="Carreira em QE sem currículo de ferramenta: impacto, influência, escopo e autonomia; sinais de estagnação; o que treinar; evidência de promoção com antes e depois; e o que Staff faz de diferente." />
+  <title>O que teria quebrado se você não estivesse no time? — Leandro Lima</title>
+  <meta name="description" content="Carreira em Quality Engineering com a pergunta que a calibração faz: impacto, influência, escopo e autonomia; o mapa honesto do mercado; trabalho invisível que segura o time e trava a promoção; mentor versus patrocinador; dossiê com antes e depois; e o que Staff muda no sistema." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
   <link rel="stylesheet" href="../covers.css?v=16" />
@@ -22,169 +22,144 @@
       <span class="cover__c"></span>
     </div>
     <span class="article__tag">Carreira</span>
-    <h1>Carreira em Quality Engineering: o que sobe o nível de verdade</h1>
-    <p class="article__meta">Leitura ~18 min · Quality Engineering</p>
+    <h1>O que teria quebrado se você não estivesse no time?</h1>
+    <p class="article__meta">Leitura ~17 min · Quality Engineering</p>
 
-    <p>Entrevista para Senior QE. Currículo forte na superfície: Selenium, Cypress, Playwright, Postman, k6, ISTQB, dois cursos de IA aplicada a teste. Eu faço uma pergunta só: “Me conta uma vez em que você recomendou não subir, o time subiu mesmo assim, e o que você fez depois.”</p>
-    <p>Silêncio. Depois vem a resposta honesta: “Eu registrei o bug no Jira e avisei no canal.” Fim. Nenhum risco residual nomeado, nenhuma mitigação proposta, nenhuma mudança no processo depois. A pessoa testou muito. Mas nunca esteve no lugar onde a decisão acontece.</p>
-    <p>Já sentei do outro lado da mesa também. Passei anos achando que o próximo nível vinha da próxima ferramenta. Não veio. O que mudou minha carreira foi quando comecei a ser chamado antes do go, não depois do bug. Ferramenta é meio. O nível sobe quando você muda a probabilidade de dor cara no produto, com evidência, e consegue mostrar isso.</p>
+    <p>Reunião de calibração de fim de semestre. Seis gestores, uma planilha, quarenta minutos para doze nomes. Chega a vez de uma QE que eu acompanhava de perto. A gestora lê o resumo: “Automatizou 240 cenários, migrou a suíte para Playwright, sempre disponível, muito querida pelo time.” Um diretor faz uma pergunta só: “Certo. E o que teria dado errado no produto se ela não estivesse lá?”</p>
+    <p>Cinco segundos de silêncio, o que em calibração é muito tempo. A promoção ficou para o ciclo seguinte.</p>
+    <p>O detalhe que me incomodou por semanas: a resposta existia. Três meses antes, ela tinha segurado uma migração de saldo de clientes numa sexta, porque a volta atrás nunca tinha sido testada. Na segunda, rodando numa cópia da base, apareceu valor truncado em 0,4% das contas. Ninguém escreveu isso no resumo. Nem ela, que achava que “só tinha feito o trabalho”.</p>
+    <p>Já estive nesse lugar. Passei anos achando que o próximo nível vinha da próxima ferramenta. Não veio. O que mudou minha carreira foi passar a ser chamado antes da decisão de subir uma versão, não depois do bug. E, junto com isso, aprender a contar o que mudou no produto porque eu estava ali, de um jeito que outra pessoa conseguisse conferir.</p>
 
     <div class="callout">
-      <p>Currículo diz o que você sabe usar. Carreira mostra o que mudou porque você estava na sala.</p>
+      <p>Promoção raramente premia o que você fez. Premia o que teria quebrado sem você, contado de um jeito que dá para conferir.</p>
     </div>
 
-    <h2>Currículo versus decisão sob risco</h2>
-    <p>Separo duas coisas que quase todo plano de carreira de QA mistura.</p>
-    <p><strong>Currículo</strong> é inventário de capacidade: ferramentas, linguagens, certificações, frameworks que você já montou. Responde à pergunta “essa pessoa consegue executar?”. É necessário. Ninguém vira Staff sem saber automatizar, ler código e montar pipeline.</p>
-    <p><strong>Decisão sob risco</strong> é o que você faz quando a informação está incompleta, o clock está curto e alguém precisa escolher. Responde à pergunta “quando essa pessoa fala, o resultado muda?”. É isso que separa níveis.</p>
-    <p>Um exemplo concreto. Duas pessoas no mesmo time recebem a mesma mudança: novo cálculo de juros no parcelamento.</p>
+    <h2>Dois perfis com o mesmo crachá</h2>
+    <p>Quase todo plano de carreira em qualidade mistura duas coisas que vale separar.</p>
+    <p><strong>Repertório</strong> é o inventário do que você sabe fazer: ferramentas, linguagens, certificações, frameworks que já montou. Responde à pergunta “essa pessoa consegue executar?”. É necessário. Ninguém chega a Staff sem automatizar, ler código e entender pipeline.</p>
+    <p><strong>Decisão sob risco</strong> é o que você faz quando a informação está incompleta, o prazo é curto e alguém precisa escolher. Responde à pergunta “quando essa pessoa fala, o resultado muda?”. É isso que separa níveis.</p>
+    <p>Um exemplo de verdade. Duas pessoas no mesmo time recebem a mesma mudança: novo cálculo de juros no parcelamento.</p>
     <ul>
-      <li><strong>Pessoa A</strong> escreve 30 cenários E2E cobrindo combinações de parcela, roda tudo, reporta “100% passou”.</li>
-      <li><strong>Pessoa B</strong> lê o diff, percebe que o arredondamento mudou de <code>HALF_UP</code> para <code>HALF_EVEN</code>, pergunta ao financeiro qual é a regra contratual, descobre que o contrato diz centavo para cima, escreve três testes de caracterização no serviço com valores que expõem a diferença (R$ 100,005 em 3x), e registra que o export contábil também usa essa função.</li>
+      <li><strong>Pessoa A</strong> escreve 30 cenários de ponta a ponta com combinações de parcela, roda tudo e reporta “100% passou”.</li>
+      <li><strong>Pessoa B</strong> lê o código alterado e percebe que a regra de arredondamento mudou: antes, meio centavo arredondava sempre para cima; agora, arredonda para o par mais próximo (<code>HALF_EVEN</code>, o chamado arredondamento bancário). Pergunta ao financeiro qual é a regra do contrato. O contrato diz centavo para cima. Ela escreve três testes no serviço com valores que expõem a diferença, como R$ 100,005 em 3 parcelas, e avisa que a exportação contábil usa a mesma função.</li>
     </ul>
-    <p>A Pessoa A tem mais testes. A Pessoa B evitou um problema regulatório e mudou o escopo da validação. Em calibração de promoção, a A apresenta volume. A B apresenta uma decisão com consequência. Adivinha quem sobe.</p>
-    <p>A armadilha é que o mercado de vagas premia o currículo na triagem e a empresa premia a decisão na promoção. Quem só otimiza para triagem fica bom em entrar e ruim em subir.</p>
+    <p>A Pessoa A tem mais testes. A Pessoa B evitou divergência entre contrato e cobrança, que é problema com cliente e com regulador, e mudou o escopo da validação. Na calibração, A apresenta volume. B apresenta uma decisão com consequência.</p>
+    <p>A armadilha é que o mercado premia repertório na triagem de currículo, e a empresa premia decisão na promoção. Quem otimiza só para a triagem fica muito bom em entrar e sem argumento para subir.</p>
 
-    <h2>Os quatro eixos que eu uso para ler nível</h2>
-    <p>Toda matriz de carreira séria, com nomes diferentes, mede mais ou menos as mesmas coisas. Eu reduzo a quatro eixos. Em cada um descrevo como parece em Pleno, Sênior e Staff, porque o eixo sem exemplo vira adjetivo.</p>
+    <h2>Antes de falar de nível, o mapa honesto</h2>
+    <p>Muito texto sobre carreira em QE pula esta parte, e ela costuma decidir mais do que esforço.</p>
+    <p><strong>Muitas empresas não têm trilha Staff para qualidade.</strong> A escada para em Sênior, ou vira “QA Lead”, que na prática é gestão de pessoas. Antes de planejar dois anos, vale perguntar ao seu gestor, com essas palavras: “existe Staff de qualidade aqui? Quem é? Se não existe, o que acontece com quem chega ao topo da trilha?”. A resposta muda o plano inteiro.</p>
+    <p><strong>O título varia muito.</strong> QA, QE, SDET, engenheiro de software em teste, engenheiro de software com foco em qualidade. Em algumas empresas, quem faz o trabalho de Staff QE está em engenharia de plataforma ou de produtividade de desenvolvimento. Comparar título entre empresas sem olhar escopo leva a decisões ruins.</p>
+    <p><strong>Existem caminhos laterais que não são rebaixamento.</strong> Plataforma, confiabilidade (SRE), engenharia de produto e gestão aproveitam quase tudo o que uma boa QE sabe: ler risco, entender o sistema de ponta a ponta, desenhar sinal útil. Já vi gente de qualidade virar a melhor pessoa de confiabilidade da empresa porque era a única que pensava em “como isso falha” antes de “como isso funciona”.</p>
+    <p><strong>A IA mudou o preço de uma parte do trabalho.</strong> Escrever caso de teste e script ficou bem mais barato. Decidir o que vale testar, perceber o que o teste gerado não prova e assumir o risco que sobra não ficou. A parte da carreira que se apoiava só em execução está encolhendo. A parte que se apoia em julgamento está ficando mais visível.</p>
 
-    <h3>Impacto: o que mudou no produto</h3>
-    <p>Pergunta que o eixo responde: se você saísse amanhã, o que pioraria em números?</p>
+    <h2>Quatro perguntas que a calibração faz, com outros nomes</h2>
+    <p>Toda matriz de carreira séria mede mais ou menos as mesmas coisas, com nomes diferentes. Reduzo a quatro perguntas e, para cada uma, descrevo como a resposta costuma soar em Pleno, Sênior e Staff. Eixo sem exemplo vira adjetivo.</p>
+
+    <h3>Impacto: se você saísse amanhã, o que pioraria em números?</h3>
     <ul>
-      <li><strong>Pleno:</strong> entrega a cobertura da feature com qualidade. Impacto é local e vem da execução.</li>
-      <li><strong>Sênior:</strong> reduz escape numa área. Exemplo: “escapes de checkout caíram de 6 para 2 por trimestre depois que movi validação de cupom para contrato”.</li>
-      <li><strong>Staff:</strong> altera uma métrica de organização. Exemplo: “lead time de release caiu de 3 dias para 6 horas porque o gate passou de suite E2E completa para smoke dos irreversíveis mais canary com critério de abort”.</li>
-    </ul>
-
-    <h3>Influência: quem muda o que faz por causa de você</h3>
-    <p>Pergunta: sua leitura de risco é pedida ou tolerada?</p>
-    <ul>
-      <li><strong>Pleno:</strong> o time aceita seus bugs e sugestões quando você traz.</li>
-      <li><strong>Sênior:</strong> PM e Tech Lead perguntam sua leitura antes do go. Você está no refinamento sem ser convidado por obrigação.</li>
-      <li><strong>Staff:</strong> times que não reportam a você adotam uma prática que você desenhou. Exemplo: o template de risco residual que nasceu no time de pagamentos virou campo obrigatório no RC de quatro squads.</li>
+      <li><strong>Pleno:</strong> entrega a cobertura da funcionalidade com qualidade. O impacto é local e vem da execução.</li>
+      <li><strong>Sênior:</strong> reduz problemas que chegam ao cliente numa área. “Os incidentes do checkout caíram de 6 para 2 por trimestre depois que a validação de cupom passou a ser testada no contrato entre serviços.”</li>
+      <li><strong>Staff:</strong> mexe numa métrica da organização. “O tempo entre código pronto e versão no ar caiu de 3 dias para 6 horas, porque a barreira de liberação deixou de ser a suíte completa e passou a ser um teste rápido das operações irreversíveis, mais liberação gradual com critério de interrupção.”</li>
     </ul>
 
-    <h3>Escopo: o tamanho do problema</h3>
-    <p>Pergunta: qual é o maior sistema cuja qualidade você consegue explicar?</p>
+    <h3>Influência: sua leitura de risco é pedida ou tolerada?</h3>
     <ul>
-      <li><strong>Pleno:</strong> uma feature ou um fluxo.</li>
-      <li><strong>Sênior:</strong> um produto ou domínio inteiro, incluindo integrações e dados.</li>
-      <li><strong>Staff:</strong> o sistema entre times. Contrato entre serviços de squads diferentes, plataforma de CI compartilhada, estratégia de ambiente, política de flag.</li>
+      <li><strong>Pleno:</strong> o time aceita os bugs e sugestões quando você traz.</li>
+      <li><strong>Sênior:</strong> produto e liderança técnica perguntam sua leitura antes de decidir subir. Você está no refinamento porque faz falta, não por protocolo.</li>
+      <li><strong>Staff:</strong> times que não respondem a você adotam algo que você desenhou. O modelo de “risco que fica” que nasceu em pagamentos virou campo obrigatório na liberação de quatro squads.</li>
     </ul>
 
-    <h3>Autonomia: quem define o problema</h3>
-    <p>Pergunta: você recebe o problema pronto ou descobre qual problema vale resolver?</p>
+    <h3>Escopo: qual o maior sistema cuja qualidade você consegue explicar?</h3>
+    <ul>
+      <li><strong>Pleno:</strong> uma funcionalidade ou um fluxo.</li>
+      <li><strong>Sênior:</strong> um produto ou domínio inteiro, com integrações e dados.</li>
+      <li><strong>Staff:</strong> o espaço entre os times. Contrato entre serviços de squads diferentes, plataforma de integração contínua compartilhada, estratégia de ambientes, política de liberação por chave de funcionalidade (<em>feature flag</em>).</li>
+    </ul>
+
+    <h3>Autonomia: você recebe o problema pronto ou descobre qual vale resolver?</h3>
     <ul>
       <li><strong>Pleno:</strong> recebe tarefa clara, resolve bem, pede ajuda no ambíguo.</li>
-      <li><strong>Sênior:</strong> recebe objetivo (“reduzir escape no checkout”) e define o plano.</li>
-      <li><strong>Staff:</strong> identifica o objetivo antes de alguém pedir. “Ninguém pediu, mas 40% dos incidentes do semestre vieram de contrato quebrado entre times. Proponho contract testing no pipeline de quem publica.”</li>
+      <li><strong>Sênior:</strong> recebe um objetivo (“reduzir incidente no checkout”) e define o plano.</li>
+      <li><strong>Staff:</strong> encontra o objetivo antes de alguém pedir. “Ninguém pediu, mas 40% dos incidentes do semestre vieram de contrato quebrado entre times. Proponho que o time que publica uma mudança descubra a quebra antes de juntar o código.”</li>
     </ul>
-    <p>Um aviso que aprendi caro: dá para ser muito forte em um eixo e travar a promoção por outro. O caso mais comum que vejo é QE com impacto alto e escopo pequeno. Excelente no próprio time, invisível fora dele. A calibração lê isso como “Sênior muito bom”, não como Staff.</p>
+    <p>Um aviso que aprendi caro: dá para ser muito forte numa pergunta e travar pela outra. O caso que mais vejo é impacto alto com escopo pequeno. Excelente no próprio time, invisível fora dele. A calibração lê isso como “Sênior muito bom”, e quase nunca como Staff.</p>
 
-    <h2>Sinais de que você está preso</h2>
-    <p>Estagnação raramente parece estagnação. Parece estar ocupado. Estes são os sinais que eu procuro em mim e em quem eu mentoro:</p>
+    <h2>O trabalho invisível que segura o time e trava a promoção</h2>
+    <p>Tanya Reilly deu nome a isso numa palestra de 2019 que muita gente de qualidade deveria ver: <em>Being Glue</em>, ou ser a cola. É o trabalho que mantém o time funcionando e não aparece em entrega nenhuma. Organizar a liberação, correr atrás do teste instável que ninguém assume, escrever a documentação, integrar quem chegou, perceber que dois times estão fazendo a mesma coisa. QE faz muito disso, porque enxerga o processo inteiro.</p>
+    <p>O problema não é fazer. É fazer sem combinar. Por oito meses eu montei a nota de liberação toda quinta-feira: duas horas cruzando pedidos de mudança, chaves de funcionalidade e riscos conhecidos. Ninguém tinha pedido. Todo mundo usava. Na calibração daquele ciclo, não apareceu em linha nenhuma.</p>
+    <p>O que passei a fazer, e recomendo:</p>
     <ul>
-      <li><strong>Você só recebe casos prontos.</strong> A história chega refinada, com critério de aceite, e seu trabalho começa ali. Se você não participa de discovery, não consegue mudar o risco na origem.</li>
-      <li><strong>Verde da suíte é a única métrica que alguém olha.</strong> Ninguém pergunta sobre escape, tempo até sinal ou custo de execução. Seu trabalho vira um semáforo.</li>
-      <li><strong>Você não sabe o p95 nem o caminho do dinheiro.</strong> Pergunte a si mesmo: qual é a latência típica do pay? Onde o valor muda de mãos no fluxo? Que job fecha o caixa à meia-noite? Se não sabe, você testa telas, não o produto.</li>
-      <li><strong>Promoção conversada como volume.</strong> “Você automatizou 200 cenários este ano, ótimo.” Se esse é o elogio, a régua está medindo atividade.</li>
-      <li><strong>Seu nome aparece depois do incidente, nunca antes.</strong> Você é chamado para reproduzir, não para prever.</li>
-      <li><strong>Mesma stack, mesmo problema, terceiro ano.</strong> Trocou Selenium por Cypress por Playwright, e o flake continua no mesmo patamar.</li>
-      <li><strong>Seu 1:1 é sobre tarefas.</strong> Nunca sobre uma decisão difícil que você tomou ou deixou de tomar.</li>
+      <li><strong>Tornar explícito com o gestor.</strong> “Estou gastando umas quatro horas por semana nisto. Conta para o meu nível? Se não conta, quero mudar a forma ou passar adiante.”</li>
+      <li><strong>Transformar em sistema.</strong> A nota de liberação virou um modelo preenchido por quem abre o pedido de mudança, com responsável rotativo. Deixou de depender de mim. Isso, sim, entrou na calibração seguinte, como influência.</li>
+      <li><strong>Perceber quem está carregando.</strong> Esse trabalho costuma cair desproporcionalmente em algumas pessoas, e com frequência em mulheres. Se você coordena gente, distribua e reconheça de forma explícita.</li>
     </ul>
-    <p>Três ou mais desses e o problema não é esforço. É posição. Mais horas no mesmo lugar não mudam o nível.</p>
 
-    <h2>O que treinar de propósito</h2>
-    <p>Cinco músculos. Para cada um, como treino na prática e como sei que melhorou.</p>
-
-    <h3>1. Risco em linguagem de negócio</h3>
-    <p>Saber pontuar impacto, probabilidade e detectabilidade é o começo. O treino real é traduzir isso para quem decide. “Teste de idempotência falhou” não move PM. “Se o PSP der timeout e o cliente clicar de novo, cobramos duas vezes; estimativa de 0,3% dos pedidos em pico, uns 120 por dia de campanha” move.</p>
-    <p><strong>Treino:</strong> em todo RC, escrevo o risco residual em uma frase que um diretor entende sem perguntar nada. <strong>Sinal de melhora:</strong> produto passa a citar sua frase na reunião seguinte sem você estar lá.</p>
-
-    <h3>2. Sistema, não tela</h3>
-    <p>O E2E é uma fatia fina do sistema. Bug caro mora em latência, contrato, dado e observabilidade. Quem só vê a UI testa o sintoma.</p>
-    <p><strong>Treino:</strong> para cada feature, desenho o fluxo de dados no papel. Quais serviços, que fila, que banco, que job assíncrono, que cache. Depois pergunto em cada seta: o que acontece se isso atrasar 5 segundos, duplicar ou chegar fora de ordem? <strong>Sinal de melhora:</strong> você acha bug antes de existir tela.</p>
-
-    <h3>3. Comunicação de go e no-go</h3>
-    <p>Dois formatos que eu pratico até sair automático.</p>
-    <p><strong>Go com ressalva:</strong> “Recomendo subir. Protegemos estorno e export financeiro. Ficou de fora o banner da campanha em Android 9. Mitigação: flag. Quem aceita: Marina.”</p>
-    <p><strong>“Não sei” com plano:</strong> “Não tenho evidência sobre o comportamento sob 3x de carga. Consigo um cenário k6 no endpoint em duas horas. Se não der tempo, a mitigação é canary de 5% com abort em p95 acima de 800 ms.”</p>
-    <p>“Não sei” sem plano soa fraco. “Não sei” com plano de descoberta e custo é o que mais gera confiança em liderança técnica.</p>
-
-    <h3>4. Plataforma como produto interno</h3>
-    <p>CI, ambiente, massa de dados e flake são produto. Têm usuários (os devs), têm SLA implícito (quanto tempo o pipeline leva), têm custo. Quem trata isso como “infra de QA” fica preso no time. Quem trata como produto ganha escopo.</p>
-    <p><strong>Treino:</strong> meço três números do pipeline que eu toco: tempo até primeiro sinal, taxa de flake por semana, quantos reruns por PR. Escolho um e melhoro com prazo. <strong>Sinal de melhora:</strong> dev de outro time te procura para perguntar como fez.</p>
-
-    <h3>5. Parceria com Product Engineer e Tech Lead</h3>
-    <p>Durante muito tempo tratei dev como cliente de bug: eu achava, eles corrigiam. Isso me colocava no fim da fila. A virada foi tratar Product Engineer e Tech Lead como sócios de risco.</p>
-    <p>Na prática: com o Tech Lead, combino antes da sprint onde o risco técnico está e quem cobre o quê (unit e contrato com dev, exploratório e caracterização comigo). Com o Product Engineer, entro no desenho da solução e pergunto o que acontece no estado de erro antes do código existir. <strong>Sinal de melhora:</strong> o TL te marca no design doc sem você pedir.</p>
-
-    <h2>Evidência para promoção: antes e depois</h2>
-    <p>Calibração não promove adjetivo. Promove evidência. E evidência de QE tem um formato que funciona: antes, intervenção, depois, e por que a mudança é sua.</p>
-    <p>Exemplos reais do tipo que eu levo ou ajudo a montar:</p>
+    <h2>Sinais de que a carreira parou e a agenda não</h2>
+    <p>Estagnação raramente parece estagnação. Parece agenda cheia. Os sinais que procuro em mim e em quem acompanho:</p>
     <ul>
-      <li><strong>Escape:</strong> antes, 7 incidentes de severidade alta no checkout em dois trimestres. Intervenção: contrato entre carrinho e frete no pipeline do publicador, mais smoke bloqueante de cupom. Depois, 1 incidente em dois trimestres, não relacionado a contrato.</li>
-      <li><strong>Tempo até sinal:</strong> antes, PR esperava 52 minutos pela suíte. Intervenção: separei smoke de 6 minutos bloqueante e regressão completa em nightly com dono rotativo. Depois, 8 minutos até primeiro sinal; regressão noturna acha o mesmo número de bugs.</li>
-      <li><strong>Custo de suíte:</strong> antes, 410 cenários E2E, 14% de flake semanal. Intervenção: cortei 160 que duplicavam unit ou contrato, quarentena com SLA de 5 dias para o resto. Depois, 250 cenários, 2% de flake, nenhum aumento de escape.</li>
-      <li><strong>Decisão evitada:</strong> recomendei não subir a migração de saldo numa sexta. Documentei o motivo (migration sem rollback testado). Na segunda, rodamos em cópia e achamos truncamento em 0,4% das contas.</li>
-      <li><strong>Mentoria com efeito:</strong> não “ajudei o júnior”. Sim “a pessoa que mentorei passou a conduzir o ritual de risco do squad sozinha em três meses; o squad parou de subir RC sem lista de não-testado”.</li>
+      <li><strong>A história chega pronta.</strong> Refinada, com critério de aceite, e seu trabalho começa ali. Sem participar da descoberta, não dá para mudar o risco na origem.</li>
+      <li><strong>Suíte verde é a única métrica que alguém olha.</strong> Ninguém pergunta quantos problemas chegaram ao cliente, quanto tempo o time espera pelo primeiro resultado ou quanto custa rodar tudo.</li>
+      <li><strong>Você não sabe onde o dinheiro passa.</strong> Em que ponto do fluxo o valor muda de mãos? Que rotina fecha o caixa à meia-noite? Qual o tempo de resposta típico do pagamento? Sem isso, você testa telas, não o produto.</li>
+      <li><strong>O elogio é sobre volume.</strong> “Você automatizou 200 cenários este ano.” Se essa é a frase, a régua está medindo atividade.</li>
+      <li><strong>Seu nome aparece depois do incidente, nunca antes.</strong> Chamado para reproduzir, não para prever.</li>
+      <li><strong>Terceira ferramenta, mesmo problema.</strong> Selenium, depois Cypress, depois Playwright, e a taxa de falha intermitente no mesmo patamar.</li>
     </ul>
-    <p>Repare no padrão: todo item tem número ou fato verificável, e todo item mostra uma mudança que não teria acontecido sem você. Se o depois teria acontecido de qualquer jeito, não é evidência sua.</p>
-    <p>Uma regra que uso: começo a guardar evidência no primeiro dia do ciclo, não na semana da autoavaliação. Um arquivo simples, uma linha por semana. Na hora da calibração, memória reconstrói tudo mais bonito e menos verificável.</p>
+    <p>Três ou mais desses e o problema raramente é esforço. É posição. Mais horas no mesmo lugar não mudam o nível.</p>
 
-    <h2>O que para de contar</h2>
-    <p>Cada nível tem coisas que antes eram mérito e passam a ser só esperado. Insistir nelas como evidência é sinal de que você ainda está medindo com a régua antiga.</p>
+    <h2>Cinco músculos que valem treino deliberado</h2>
+    <p>Para cada um, como costumo treinar e como percebo que melhorou.</p>
+    <p><strong>1. Risco em linguagem de quem decide.</strong> “O teste de idempotência falhou” não move ninguém de produto. “Se o provedor de pagamento demorar e o cliente tocar em pagar de novo, cobramos duas vezes; estimativa de 0,3% dos pedidos em pico, uns 120 por dia de campanha” move. Treino: em toda liberação, escrever o risco que fica numa frase que uma diretora entende sem perguntar nada. Sinal de melhora: produto repete sua frase numa reunião em que você nem estava.</p>
+    <p><strong>2. Sistema, não tela.</strong> O teste de interface é uma fatia fina. Bug caro mora em latência, contrato, dado e monitoramento. Treino: para cada funcionalidade, desenhar no papel o caminho do dado (serviços, filas, bancos, rotinas assíncronas, cache) e perguntar em cada seta: e se atrasar 5 segundos, chegar duplicado ou fora de ordem? Sinal de melhora: você acha bug antes de existir tela.</p>
+    <p><strong>3. Recomendar subir, ou não, em voz alta.</strong> Dois formatos que vale praticar até sair natural. Subir com ressalva: “Recomendo subir. Protegemos estorno e exportação financeira. Ficou de fora o banner da campanha em Android 9. Mitigação: desligar pela chave. Quem aceita: Marina.” E o “não sei” com plano: “Não tenho evidência de como isso se comporta com o triplo de acesso. Consigo um teste de carga no serviço em duas horas. Se não der tempo, liberamos para 5% dos clientes e interrompemos se o tempo de resposta passar de 800 ms.” “Não sei” sem plano soa fraco. Com plano e custo, é o que mais gera confiança.</p>
+    <p><strong>4. Plataforma como produto interno.</strong> Pipeline, ambiente, massa de dados e testes instáveis têm usuários (os devs), têm prazo implícito e têm custo. Treino: medir três números do pipeline que você toca (tempo até o primeiro resultado, taxa de falha intermitente por semana, reexecuções por pedido de mudança), escolher um e melhorar com prazo. Sinal de melhora: alguém de outro time pergunta como você fez.</p>
+    <p><strong>5. Parceria com engenharia de produto e liderança técnica.</strong> Por muito tempo tratei dev como cliente de bug: eu achava, eles corrigiam. Isso me deixava no fim da fila. A virada foi tratar a liderança técnica como sócia de risco. Antes da sprint, combinamos onde está o risco técnico e quem cobre o quê. No desenho da solução, pergunto o que acontece no estado de erro antes de existir código. Sinal de melhora: você é marcado no documento de design sem pedir.</p>
+
+    <h2>Mentor, patrocinador e a conversa que quase ninguém tem</h2>
+    <p>Mentor é quem te aconselha. <strong>Patrocinador</strong> é quem fala seu nome na sala em que você não está, e coloca a própria credibilidade junto. Em níveis mais altos, promoção quase sempre depende de um patrocinador. Não por política no mau sentido: a calibração precisa de alguém que conheça seu trabalho de perto e defenda com fatos.</p>
+    <p>A QE do começo tinha mentores ótimos. Não tinha ninguém na sala com a história da migração de saldo na ponta da língua.</p>
+    <p>A conversa que recomendo ter com o gestor, de forma direta e sem ansiedade: “Quero chegar a Staff. O que falta, na sua leitura? Quem precisa ver meu trabalho para isso acontecer, e em que tipo de problema?”. Leve a lista de evidências que vem a seguir. Peça um problema de escopo maior para provar o nível, em vez de pedir o título primeiro. “Quero ser Staff” sem um problema em andamento vira conversa abstrata. “Este problema atravessa três times e eu gostaria de resolvê-lo” vira plano.</p>
+
+    <h2>O dossiê: antes, intervenção, depois</h2>
+    <p>Calibração não promove adjetivo. Promove evidência. E evidência de QE tem um formato que funciona: como era, o que você fez, como ficou, e por que a mudança é sua.</p>
     <ul>
-      <li><strong>Certificado sem aplicação.</strong> ISTQB ajuda a ter vocabulário. Na calibração de Sênior em diante, ninguém pergunta. Perguntam o que você fez com ele.</li>
-      <li><strong>Contagem de casos.</strong> “Escrevi 300 testes” é dado de produtividade, não de impacto. Pode até ser negativo, se 100 deles são flake.</li>
-      <li><strong>Stack nova sem problema resolvido.</strong> Migrar de framework é custo. Só vira evidência se resolveu algo que o anterior não resolvia, com número.</li>
-      <li><strong>“Garantir qualidade” sem risco residual.</strong> Ninguém garante. Quem diz que garante perdeu credibilidade no primeiro incidente.</li>
-      <li><strong>Postura de polícia no PR.</strong> Bloquear merge com comentário de estilo de teste, sem conversar antes, gera atrito e nenhum aprendizado. Em nível alto, isso é lido como imaturidade.</li>
-      <li><strong>Heroísmo de madrugada.</strong> Virar a noite para salvar release é visível e emocionante. Em Staff, a pergunta é por que o sistema dependia de alguém virar a noite.</li>
+      <li><strong>Problemas que chegavam ao cliente:</strong> antes, 7 incidentes graves no checkout em dois trimestres. Intervenção: contrato entre carrinho e frete verificado no pipeline de quem publica, mais um teste bloqueante de cupom. Depois, 1 incidente em dois trimestres, sem relação com contrato.</li>
+      <li><strong>Tempo até o primeiro resultado:</strong> antes, cada pedido de mudança esperava 52 minutos pela suíte. Intervenção: separei um teste rápido de 6 minutos que bloqueia, e a regressão completa passou a rodar de madrugada com responsável rotativo. Depois, 8 minutos até o primeiro sinal, e a regressão noturna achou a mesma quantidade de bugs.</li>
+      <li><strong>Custo da suíte:</strong> antes, 410 cenários de ponta a ponta e 14% de falha intermitente por semana. Intervenção: cortei 160 que repetiam testes unitários ou de contrato; o resto ganhou quarentena com prazo de 5 dias. Depois, 250 cenários, 2% de falha intermitente, sem aumento de incidente.</li>
+      <li><strong>Decisão evitada:</strong> recomendei não subir a migração de saldo numa sexta e registrei o motivo (volta atrás nunca testada). Na segunda, a cópia da base mostrou truncamento em 0,4% das contas.</li>
+      <li><strong>Mentoria com efeito:</strong> não “ajudei a júnior”, e sim “em três meses ela passou a conduzir sozinha a conversa de risco do squad, e o squad parou de liberar versão sem lista do que não foi testado”.</li>
     </ul>
-
-    <h2>Staff na prática: mudar o sistema</h2>
-    <p>Qualidade de software que protege o produto, em nível Staff, não sai das minhas mãos testando. Sai de mudanças no sistema que fazem outras pessoas acertarem mais sem depender de mim.</p>
-    <p>A diferença que eu uso para me checar: Sênior resolve o problema. Staff muda o sistema para que aquela classe de problema pare de aparecer.</p>
-    <p>Três exemplos de mudança de sistema que eu considero trabalho de Staff:</p>
-    <ol>
-      <li><strong>Contrato entre times.</strong> O problema local era “o frete mudou o payload e quebrou o checkout”. A correção Sênior é um teste no checkout. A mudança de sistema é contract testing no pipeline de quem publica, com o consumidor declarando o que usa. A quebra passa a ser descoberta no PR do produtor, antes do merge, em qualquer par de times.</li>
-      <li><strong>Linguagem de risco com produto.</strong> O problema local era “o PM pressionou e subimos sem estorno testado”. A mudança de sistema é o campo de risco residual obrigatório no RC, com dono do aceite nomeado. A decisão deixa de depender da coragem de quem está no plantão.</li>
-      <li><strong>Plataforma de teste.</strong> O problema local era “staging disputado, um time sobrescreve o dado do outro”. A mudança de sistema é ambiente efêmero por PR com seed de massa versionado. Acaba a fila e acaba a categoria de flake por colisão de dado.</li>
-    </ol>
-    <p>Isso também muda como meu dia parece. Escrevo mais design doc e menos teste. Passo mais tempo em conversa com TL de times que não são o meu. Meço adoção, não entrega. Se uma prática que desenhei só funciona quando eu estou presente, ainda não é mudança de sistema. É dependência com outro nome.</p>
-    <p>E Staff não é o Sênior mais rápido em Page Object. Se o seu dia ainda é executar o que chega, o nível não sobe com mais horas. Sobe com escopo de decisão.</p>
-
-    <h2>Anti-padrões de quem quer subir</h2>
-    <ul>
-      <li><strong>Pedir o título antes do escopo.</strong> “Quero ser Staff” sem um problema de sistema em andamento vira conversa abstrata. Chegue com o problema e peça o espaço para resolvê-lo.</li>
-      <li><strong>Projeto vitrine.</strong> Montar um framework interno bonito que ninguém pediu e ninguém adota. Escopo grande, impacto zero.</li>
-      <li><strong>Esconder o não-testado para parecer forte.</strong> Quem nunca declara risco residual parece infalível até o primeiro incidente. Depois, perde a sala.</li>
-      <li><strong>Confundir visibilidade com influência.</strong> Postar muito no canal geral não é influência. Influência é alguém mudar como trabalha por causa do que você propôs.</li>
-      <li><strong>Mentoria de lista.</strong> Indicar curso e livro. Mentoria que conta é sentar junto na decisão difícil e deixar a pessoa conduzir a próxima.</li>
-      <li><strong>Brigar por QA no organograma.</strong> Gastar energia defendendo “o papel do QA” em vez de mostrar resultado que torna a defesa desnecessária.</li>
-    </ul>
-
-    <h2>O formato do parágrafo de portfólio</h2>
-    <p>Portfólio útil de QE não é lista de ferramentas nem lista de projetos. É uma coleção de casos, um parágrafo cada, sempre no mesmo formato: <strong>contexto, decisão, evidência, resultado</strong>. Quatro frases bastam.</p>
-    <p>Um exemplo completo:</p>
+    <p>Repare no padrão: todo item tem número ou fato verificável, e mostra uma mudança que não teria acontecido sem você. Se o “depois” aconteceria de qualquer jeito, não é evidência sua.</p>
+    <p>Para portfólio, entrevista ou autoavaliação, cada caso cabe em quatro frases: <strong>contexto, decisão, evidência, resultado</strong>.</p>
     <blockquote>
-      <p><strong>Contexto:</strong> o squad de pagamentos tinha 9 incidentes de duplicidade de cobrança por trimestre, todos ligados a retry do PSP. <strong>Decisão:</strong> propus trocar 40 cenários E2E de pagamento por testes de idempotência no serviço com falha injetada no client HTTP, e exigir chave de idempotência no contrato com o gateway. <strong>Evidência:</strong> os testes novos reproduziram 7 dos 9 incidentes antigos em menos de um minuto de pipeline. <strong>Resultado:</strong> zero duplicidade em dois trimestres; a suíte de pagamento caiu de 18 para 4 minutos.</p>
+      <p><strong>Contexto:</strong> o squad de pagamentos tinha 9 incidentes de cobrança duplicada por trimestre, todos ligados a nova tentativa automática do provedor de pagamento. <strong>Decisão:</strong> propus trocar 40 cenários de ponta a ponta por testes de idempotência no serviço, com falha simulada na chamada ao provedor, e tornar obrigatória a chave de idempotência no contrato. <strong>Evidência:</strong> os testes novos reproduziram 7 dos 9 incidentes antigos em menos de um minuto de pipeline. <strong>Resultado:</strong> nenhuma cobrança duplicada em dois trimestres, e a suíte de pagamento caiu de 18 para 4 minutos.</p>
     </blockquote>
-    <p>Compare com “Implementei testes de pagamento com Cypress e melhorei a qualidade do checkout”. A primeira versão é verificável, mostra decisão e deixa o leitor ver o trade-off. A segunda é currículo.</p>
-    <p>Duas regras do formato. A decisão precisa ter uma alternativa que você descartou, explícita ou implícita; senão não foi decisão, foi tarefa. E o resultado precisa ser algo que o negócio ou o time sente, não algo que só você mede.</p>
+    <p>Compare com “implementei testes de pagamento com Cypress e melhorei a qualidade do checkout”. A primeira versão é verificável e mostra a escolha. A segunda é repertório. Duas regras ajudam: a decisão precisa ter uma alternativa descartada, senão foi tarefa; e o resultado precisa ser algo que o negócio ou o time sente, não só você.</p>
+    <p>Algumas coisas vão perdendo peso conforme o nível sobe, e vale parar de usá-las como argumento: certificado sem aplicação, contagem de casos, migração de ferramenta sem problema resolvido, “garantir qualidade” sem dizer o risco que fica, e heroísmo de madrugada. Virar a noite para salvar uma versão é visível e emocionante. Em Staff, a pergunta é por que o sistema dependia de alguém virar a noite.</p>
+    <p>E um hábito pequeno que muda tudo: guardar evidência desde o primeiro dia do ciclo, uma linha por semana num arquivo qualquer. Na semana da autoavaliação, a memória reconstrói tudo mais bonito e menos verificável.</p>
 
-    <h2>Seis movimentos para os próximos noventa dias</h2>
+    <h2>Staff na prática: o sistema muda, não o volume</h2>
+    <p>Qualidade que protege o produto, nesse nível, não sai das minhas mãos testando. Sai de mudanças que fazem outras pessoas acertarem mais sem depender de mim. A distinção que uso para me checar: Sênior resolve o problema. Staff muda o sistema para que aquela classe de problema pare de aparecer.</p>
     <ol>
-      <li><strong>Escreva três decisões de risco</strong> que você influenciou nos últimos seis meses, no formato contexto, decisão, evidência, resultado. Se não achar três, esse é o diagnóstico.</li>
-      <li><strong>Escolha um buraco de sistema</strong> que causa dor em mais de um time (contrato, ambiente, flake, observabilidade) e feche com antes e depois medidos.</li>
-      <li><strong>Peça ao PE e ao TL uma frase cada:</strong> “onde minha leitura de risco ainda é fraca?”. Anote sem se defender.</li>
-      <li><strong>Troque uma métrica de volume por uma de resultado</strong> no seu 1:1. Saia de “cenários automatizados” para “escape por trimestre” ou “tempo até primeiro sinal”.</li>
-      <li><strong>Aprenda o caminho do dinheiro e o p95</strong> do fluxo principal do seu produto. Desenhe no papel. Mostre para um dev e peça correção.</li>
-      <li><strong>Abra um arquivo de evidência hoje.</strong> Uma linha por semana. Na próxima calibração, você chega com fatos, não com memória.</li>
+      <li><strong>Contrato entre times.</strong> Problema local: o serviço de frete mudou o formato da resposta e quebrou o checkout. A correção Sênior é um teste no checkout. A mudança de sistema é verificação de contrato no pipeline de quem publica, com quem consome declarando o que usa. A quebra passa a aparecer antes de o código ser juntado, para qualquer par de times.</li>
+      <li><strong>Linguagem de risco com produto.</strong> Problema local: produto pressionou e a versão subiu sem estorno testado. A mudança de sistema é o campo “risco que fica” obrigatório em toda liberação, com o nome de quem aceita. A decisão deixa de depender da coragem de quem está de plantão.</li>
+      <li><strong>Plataforma de teste.</strong> Problema local: um time sobrescreve o dado do outro no ambiente compartilhado. A mudança de sistema é ambiente temporário por pedido de mudança, com massa de dados versionada. Acaba a fila e acaba uma categoria inteira de falha intermitente.</li>
+    </ol>
+    <p>Will Larson, no livro <em>Staff Engineer</em>, descreve quatro formas comuns desse papel: quem conduz tecnicamente um time, quem cuida da arquitetura de uma área, quem resolve problemas difíceis onde eles aparecerem e quem atua como braço direito de uma liderança. Já vi QE Staff funcionar bem nas quatro. O que elas têm em comum é escopo de decisão, não velocidade de execução.</p>
+    <p>Meu dia também mudou. Escrevo mais documento de design e menos teste. Passo mais tempo com liderança técnica de outros times. Meço adoção, não entrega. Se uma prática que desenhei só funciona quando estou presente, ainda não é mudança de sistema. É dependência com outro nome.</p>
+
+    <h2>Noventa dias até a próxima calibração</h2>
+    <ol>
+      <li><strong>Escreva três decisões de risco</strong> que você influenciou nos últimos seis meses, no formato contexto, decisão, evidência, resultado. Se não achar três, esse é o diagnóstico, e já é um começo.</li>
+      <li><strong>Pergunte ao gestor</strong> se existe trilha Staff para qualidade, o que falta na leitura dele e quem precisa ver seu trabalho.</li>
+      <li><strong>Liste o trabalho de cola</strong> que você faz toda semana, com horas estimadas. Combine o que conta, transforme um item em sistema e passe outro adiante.</li>
+      <li><strong>Escolha um problema que dói em mais de um time</strong> (contrato, ambiente, teste instável, monitoramento) e feche com antes e depois medidos.</li>
+      <li><strong>Desenhe no papel o caminho do dinheiro</strong> no fluxo principal do produto, com os tempos de resposta. Mostre para alguém de desenvolvimento e peça correção.</li>
+      <li><strong>Abra o arquivo de evidência hoje.</strong> Uma linha por semana. Na próxima calibração, quem defender seu nome vai ter fatos para ler em voz alta.</li>
     </ol>
 
-    <p>Nível sobe quando o produto fica mais seguro e o time mais rápido por causa da sua presença, e você consegue mostrar isso em quatro frases. O resto é currículo, e currículo só abre a porta.</p>
+    <p>A QE do começo foi promovida no ciclo seguinte. O trabalho não mudou muito. Mudou que, quando o diretor repetiu a pergunta, a gestora leu a história da migração de saldo em quatro frases. Nível sobe quando o produto fica mais seguro e o time mais rápido por causa da sua presença, e alguém consegue contar isso sem você na sala.</p>
+    <p>Se a carreira estiver apertando por outro motivo (pressão, incidente, reorganização), escrevi sobre isso em <a href="dias-dificeis-visao-de-carreira-e-reinvencao.html">O dia em que perguntaram se a empresa ainda precisava de QA</a>.</p>
 
     <div class="article__foot">
       <a href="../index.html#artigos">← Voltar aos artigos</a>

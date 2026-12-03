@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>IA escrevendo teste: como saber se o teste gerado prova alguma coisa — Leandro Lima</title>
-  <meta name="description" content="Testes gerados por IA com visão de risco: oráculo e problema do oráculo, por que cobertura mede execução e não verificação, mutation testing com conta na mão, onde a IA ajuda e onde atrapalha, fluxo spec-first, rubrica de revisão, self-healing de seletor, métricas de adoção e gates no pipeline." />
+  <title>A IA escreveu 340 testes. Nenhum sabia qual era o desconto certo — Leandro Lima</title>
+  <meta name="description" content="Teste gerado por IA com visão de produto: de onde vem o valor esperado, por que geradores industriais produzem teste de regressão por construção, cobertura contra mutation testing com conta na mão, mutantes guiados por LLM, teste baseado em propriedade como oráculo independente, plano com fonte do esperado, rubrica de revisão, self-healing e métricas de adoção." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="article.css" />
   <link rel="stylesheet" href="../covers.css?v=16" />
@@ -22,49 +22,49 @@
       <span class="cover__c"></span>
     </div>
     <span class="article__tag">AI QA</span>
-    <h1>IA escrevendo teste: como saber se o teste gerado prova alguma coisa</h1>
-    <p class="article__meta">Leitura ~20 min · Quality Engineering</p>
+    <h1>A IA escreveu 340 testes. Nenhum sabia qual era o desconto certo</h1>
+    <p class="article__meta">Leitura ~22 min · Quality Engineering</p>
 
-    <p>O PR tinha um título modesto, "chore: aumenta cobertura do módulo de pedidos", e uma descrição orgulhosa: "+340 testes gerados com assistente de IA em dois dias. Cobertura de linha de 61% para 89%. Pipeline verde." Teve três aprovações em menos de uma hora. Ninguém leu os 340 testes. Ninguém leria.</p>
-    <p>Onze dias depois, o financeiro perguntou por que a campanha "10% de desconto em pedidos a partir de R$ 200" estava gerando reclamação. Quem comprava exatamente R$ 200,00 não recebia desconto. A função comparava com <code>&gt;</code> em vez de <code>&gt;=</code>. O bug estava no código havia quatro meses. E, desde aquele PR, estava também nos testes: um dos 340 afirmava, com todas as letras, que um pedido de R$ 200,00 tinha desconto zero. O teste não deixou de pegar o bug. Ele protegeu o bug. Quando alguém tentou corrigir a comparação, o teste ficou vermelho, e a primeira reação foi achar que a correção estava errada.</p>
-    <p>Esse é o padrão que mais vejo quando um time adota IA para escrever teste. Não é o teste que não compila, nem o que chama uma API inexistente. Esses aparecem logo. É o teste que lê o código, descreve o que o código faz e chama isso de verificação.</p>
+    <p>A campanha prometia 10% de desconto em pedidos a partir de R$ 200. Em duas semanas, o atendimento juntou 212 reclamações com a mesma frase: "comprei exatamente duzentos reais e o desconto não veio". O financeiro estornou à mão, por boa vontade, perto de R$ 4 mil. O marketing perguntou se dava para confiar na próxima campanha. A resposta honesta era que ninguém sabia.</p>
+    <p>O detalhe que incomodou o time de engenharia veio depois. Um mês antes, o módulo de pedidos tinha recebido um PR com 340 testes gerados por um assistente de IA. A cobertura saiu de 61% para 89%, o pipeline ficou verde e o PR teve três aprovações em menos de uma hora. Um daqueles testes afirmava, com todas as letras, que um pedido de R$ 200,00 recebia desconto zero. Quando a correção chegou, esse teste ficou vermelho, e a primeira reação de quem corrigiu foi desconfiar da própria correção.</p>
+    <p>O teste não deixou de pegar o bug. Ele protegeu o bug. E fez isso com cara de rede de segurança, num painel que a liderança olha para decidir se a campanha pode ir ao ar.</p>
 
     <div class="callout">
-      <p>Um teste que só repete o que o código faz não verifica nada: ele fotografa o comportamento atual, com bug e tudo, e cobra caro para manter a foto.</p>
+      <p>O teste gerado a partir do código sabe o que o código faz. Ninguém contou a ele o que o código deveria fazer.</p>
     </div>
 
-    <h2>Três palavras antes de qualquer ferramenta</h2>
-    <p>A discussão sobre teste gerado por IA costuma travar porque as pessoas usam "teste", "cobertura" e "verificação" como se fossem a mesma coisa. Não são. Fixo três termos.</p>
+    <h2>De onde vem o número que o teste espera</h2>
+    <p>Todo teste automatizado compara um resultado com um valor esperado. A pergunta que costuma destravar a conversa sobre IA e teste é simples: quem decidiu esse valor esperado?</p>
+    <p>A fonte desse valor tem nome: <strong>oráculo de teste</strong> (<em>test oracle</em>). É o mecanismo que decide se o comportamento observado está certo. Pode ser uma regra de negócio escrita ("a partir de R$ 200, 10% de desconto"), um cálculo feito à mão, uma planilha do financeiro, uma versão anterior confiável do sistema, uma propriedade que vale para qualquer entrada ou uma pessoa que conhece o domínio.</p>
+    <p>No caso da campanha, a regra dizia que um pedido de 20.000 centavos recebe 2.000 de desconto. Esse era o oráculo. O teste gerado usou outro: leu a função, simulou a execução e anotou o que saía. Deu zero. O valor esperado veio da implementação, que era justamente a coisa sob suspeita.</p>
+    <p>Gerar entradas é fácil. Decidir se a saída está certa é caro. A literatura chama essa assimetria de <strong>problema do oráculo</strong> (<em>oracle problem</em>); o levantamento de referência é "The Oracle Problem in Software Testing: A Survey", de Barr e coautores (IEEE Transactions on Software Engineering, 2015). Um modelo de linguagem resolve muito bem a parte fácil. A parte cara ele só resolve se receber a fonte da verdade. Se recebe apenas o código, o único oráculo disponível é o próprio código, e o modelo faz o que qualquer pessoa faria nessa situação: descreve o que vê.</p>
 
-    <h3>Oráculo de teste</h3>
-    <p>Pergunta: quando o teste roda e compara um resultado com um valor esperado, de onde veio esse valor esperado? A fonte desse valor tem nome: <strong>oráculo de teste</strong>. É o mecanismo que decide se o comportamento observado está certo ou errado. Pode ser uma regra de negócio escrita ("a partir de R$ 200, 10% de desconto"), um cálculo feito à mão, uma versão anterior confiável do sistema, uma propriedade matemática ("ordenar duas vezes dá o mesmo resultado que ordenar uma vez") ou uma pessoa especialista.</p>
-    <p>No exemplo, a regra dizia: pedido de 20.000 centavos recebe 2.000 de desconto. Esse é o oráculo. O teste gerado usou outro: rodou mentalmente o código e anotou o que saía. Deu 0. O valor esperado veio da implementação, que é exatamente a coisa sob suspeita.</p>
+    <h3>Quando fotografar o comportamento atual é exatamente o objetivo</h3>
+    <p>Vale ser justo com esse tipo de teste. Existe uma prática legítima de escrever testes que registram o comportamento atual sem julgar se ele está certo: o <strong>teste de caracterização</strong> (<em>characterization test</em>), popularizado por Michael Feathers em "Working Effectively with Legacy Code". Ele serve para refatorar código legado com segurança: antes de mexer, você congela o que existe; depois, qualquer diferença aparece.</p>
+    <p>O problema não é o teste de caracterização. É ele chegar ao repositório com nome de teste de regra. "pedido de 200 reais não recebe desconto" é uma afirmação sobre o negócio. "comportamento atual de desconto(20000), congelado antes da refatoração de 2026" é uma afirmação sobre o código. A segunda versão avisa a quem corrigir o bug que o teste pode estar errado. A primeira convence a pessoa de que ela está errada.</p>
 
-    <h3>Problema do oráculo</h3>
-    <p>Em muitos sistemas, saber o resultado correto é difícil. Qual é o frete certo para um CEP com três transportadoras e promoção regional? A literatura chama isso de <strong>problema do oráculo</strong>: gerar entradas é fácil, decidir se a saída está certa é caro. O levantamento clássico é "The Oracle Problem in Software Testing: A Survey", de Barr e coautores (IEEE Transactions on Software Engineering, 2015).</p>
-    <p>A IA resolve muito bem a parte fácil, gerar entradas e estrutura de teste. A parte difícil ela só resolve se você der a fonte da verdade. Se você der só o código-fonte, a única fonte disponível é o próprio código. O modelo não está sendo preguiçoso. Está usando o único oráculo que recebeu.</p>
+    <h2>A esteira industrial também gera teste de regressão, de propósito</h2>
+    <p>Esse comportamento não é exclusivo de assistente mal usado. Ele aparece por construção em ferramentas sérias, e entender o porquê ajuda a decidir onde usar cada uma.</p>
+    <p>O caso mais documentado é o TestGen-LLM, da Meta, descrito em "Automated Unit Test Improvement using Large Language Models at Meta" (Alshahwan e coautores, FSE 2024). A ferramenta estende classes de teste escritas por humanos e só aceita um teste novo se ele passar por três filtros: compila, passa em cinco execuções seguidas e aumenta a cobertura de linha. Na avaliação em Reels e Stories do Instagram, 75% das classes ganharam pelo menos um teste que compilava, 57% um que também passava de forma estável e 25% um que, além disso, aumentava a cobertura. Nos eventos internos de teste, 73% das recomendações foram aceitas pelos engenheiros.</p>
+    <p>O artigo é honesto sobre o filtro do meio. Um teste novo que falha pode ter achado um bug, mas é mais provável que tenha uma asserção errada, e sem um oráculo automatizável a ferramenta não consegue distinguir os dois casos. Então ela descarta todo teste que não passa. O efeito, nas palavras dos autores, é preservar só testes úteis para regressão: testes que protegem o comportamento que existe hoje.</p>
+    <p>Esse é um desenho correto para o objetivo dele. Proteger o comportamento atual contra mudança acidental tem valor enorme num código que funciona. Mas um gerador que só aceita teste verde não consegue, por definição, encontrar um bug que já está no código. Se o objetivo é "achar o problema do desconto antes da campanha", o gerador precisa de um oráculo que não seja o código.</p>
 
-    <h3>Cobertura de linha e de ramo</h3>
-    <p><strong>Cobertura de linha</strong> é a porcentagem de linhas do código que foram executadas pelo menos uma vez durante a suíte. <strong>Cobertura de ramo</strong> (branch coverage) é a porcentagem de caminhos de decisão exercitados: num <code>if</code>, o lado verdadeiro e o lado falso contam separado. Ramo é mais exigente que linha, porque um <code>if</code> sem <code>else</code> pode ter 100% de linha com só o lado verdadeiro exercitado.</p>
-    <p>As duas medem a mesma coisa: <strong>execução</strong>. Nenhuma das duas mede se algum valor foi conferido. Um teste que chama <code>desconto(30000)</code> e não faz nenhuma asserção cobre a linha do <code>if</code>, cobre o ramo verdadeiro, e não prova nada. Cobertura responde "esse código rodou durante os testes?". A pergunta que importa é outra: "se esse código estiver errado, algum teste falha?". É por isso que um PR pode levar a cobertura de 61% para 89% sem adicionar um grama de verificação.</p>
+    <h2>Cobertura mede o que rodou, não o que foi conferido</h2>
+    <p>A métrica que mais aparece em PR de teste gerado é cobertura, e ela responde a uma pergunta diferente da que o produto faz.</p>
+    <p><strong>Cobertura de linha</strong> é a porcentagem de linhas executadas pelo menos uma vez durante a suíte. <strong>Cobertura de ramo</strong> (<em>branch coverage</em>) conta os caminhos de decisão: num <code>if</code>, o lado verdadeiro e o lado falso contam separado. As duas medem <strong>execução</strong>. Nenhuma delas sabe se algum valor foi comparado com alguma coisa.</p>
+    <p>Um teste que chama <code>desconto(30000)</code> e termina sem nenhuma asserção cobre a linha do <code>if</code>, cobre o ramo verdadeiro e não prova nada. Cobertura responde "esse código rodou durante os testes?". O produto pergunta outra coisa: "se esse código estiver errado, alguém fica sabendo antes do cliente?". É por isso que um PR consegue levar a cobertura de 61% para 89% sem acrescentar quase nenhuma verificação.</p>
 
-    <h2>Por que isso é risco, e não só desperdício</h2>
-    <p>Uso a mesma conta de risco em tudo: <strong>impacto × probabilidade × detectabilidade</strong>, de 1 a 5 cada. Detectabilidade alta quer dizer que a falha aparece tarde. Aplico a conta ao cenário "a suíte gerada está protegendo comportamento errado".</p>
+    <h3>A conta de risco muda de sinal</h3>
+    <p>Na série, uso a mesma conta de risco: <strong>impacto × probabilidade × detectabilidade</strong>, de 1 a 5 cada, onde detectabilidade alta quer dizer que a falha aparece tarde. Aplicada ao cenário "a suíte está protegendo comportamento errado":</p>
     <ul>
-      <li><strong>Impacto (I):</strong> depende do módulo. Em pedidos, preço e desconto, um bug congelado é dinheiro. Nota 4.</li>
-      <li><strong>Probabilidade (P):</strong> se o modelo recebe só o código e a instrução "escreva testes para este arquivo", a chance de algum valor esperado ter vindo da implementação é quase certa. Nota 4.</li>
-      <li><strong>Detectabilidade (D):</strong> aqui está o ponto. Antes, a área sem teste aparecia vermelha no relatório e alguém ficava desconfortável. Depois do PR, a mesma área aparece verde e grande. O sinal de alerta sumiu. Nota 5.</li>
+      <li><strong>Impacto 4:</strong> em preço, desconto e frete, um bug congelado é dinheiro e confiança de campanha.</li>
+      <li><strong>Probabilidade 4:</strong> se o modelo recebe só o arquivo e a instrução "escreva testes para isto", é quase certo que algum valor esperado venha da implementação.</li>
+      <li><strong>Detectabilidade 5:</strong> antes do PR, a área aparecia vermelha no relatório e alguém ficava desconfortável. Depois, aparece verde e grande. O desconforto sumiu.</li>
     </ul>
-    <p>Resultado: 4 × 4 × 5 = <strong>80</strong>, mais alto que a mesma área sem teste nenhum (4 × 4 × 3 = 48). Suíte vazia é risco conhecido; suíte cheia e oca é risco escondido.</p>
-    <p>Três efeitos concretos:</p>
-    <ol>
-      <li><strong>Falsa confiança.</strong> O time deixa de explorar pedidos porque "está coberto", e o release é aprovado porque o painel mostra 89%.</li>
-      <li><strong>Snapshot do bug.</strong> O teste trava o comportamento atual. Quando alguém corrige o bug, o teste falha e a correção parece regressão. No caso da abertura, quem corrigiu o <code>&gt;</code> passou uma hora desconfiando do próprio código.</li>
-      <li><strong>Manutenção sem retorno.</strong> Teste acoplado à implementação quebra em toda refatoração. O time aprende a atualizar o valor esperado sem pensar, e aí nem o teste bom é levado a sério.</li>
-    </ol>
+    <p>Resultado: 4 × 4 × 5 = <strong>80</strong>. A mesma área sem teste nenhum dava 4 × 4 × 3 = 48. Suíte vazia é risco que todo mundo enxerga. Suíte cheia e oca é risco que ninguém procura.</p>
 
-    <h2>O exemplo em código</h2>
-    <p>A função com o bug e o teste que um assistente gerou quando recebeu só o arquivo:</p>
+    <h2>O bug em doze linhas</h2>
+    <p>A função e o teste que o assistente gerou quando recebeu apenas o arquivo:</p>
 <pre><code>// desconto.js
 export function desconto(totalCentavos) {
   if (totalCentavos &gt; 20000) return Math.round(totalCentavos * 0.1);
@@ -77,154 +77,176 @@ test('calcula desconto', () =&gt; {
   expect(desconto(20000)).toBe(0);    // o bug, afirmado como verdade
   expect(desconto(30000)).toBe(3000);
 });</code></pre>
-    <p>O teste roda, passa, dá 100% de linha e 100% de ramo na função. E afirma o bug. Agora a versão escrita a partir da regra, com o oráculo explícito:</p>
+    <p>Passa, dá 100% de linha e 100% de ramo na função, e afirma o bug. A versão escrita a partir da regra, com o oráculo à vista:</p>
 <pre><code>// Regra CMP-112: pedidos a partir de R$ 200,00 têm 10% de desconto.
 test.each([
-  [19999, 0],     // 1 centavo abaixo do limite: sem desconto
-  [20000, 2000],  // exatamente no limite: "a partir de" inclui
+  [19999, 0],     // 1 centavo abaixo do limite
+  [20000, 2000],  // no limite: "a partir de" inclui
   [30000, 3000],
 ])('pedido de %i centavos recebe %i de desconto', (total, esperado) =&gt; {
   expect(desconto(total)).toBe(esperado);
 });</code></pre>
-    <p>Essa versão falha na primeira execução. Ótimo: é o trabalho dela. A diferença entre as duas não é estilo. É de onde veio o número <code>2000</code>. Na primeira, veio do código. Na segunda, veio da regra, com o identificador da regra no comentário, e o caso de fronteira está nomeado como fronteira.</p>
+    <p>Essa versão falha na primeira execução, e esse é o trabalho dela. A diferença entre as duas não é estilo. É de onde veio o número <code>2000</code>: na primeira, do código; na segunda, da regra, com identificador, e com a fronteira nomeada como fronteira.</p>
 
-    <h2>Mutation testing: o teste dos testes</h2>
-    <p>Pergunta: como eu sei, sem ler 340 testes, se eles pegam bug? Resposta prática: eu coloco bugs no código de propósito e vejo se algum teste reclama. Isso tem nome.</p>
-    <p><strong>Mutation testing</strong> é uma técnica que gera versões levemente alteradas do código e roda a suíte contra cada uma. Cada versão alterada é um <strong>mutante</strong>. Exemplos de alteração: trocar <code>&gt;</code> por <code>&gt;=</code>, trocar <code>+</code> por <code>-</code>, trocar <code>0.1</code> por <code>0</code>, apagar uma chamada de função, inverter um booleano, trocar um <code>return x</code> por <code>return 0</code>.</p>
+    <h2>Plantar o bug para ver quem grita</h2>
+    <p>Ninguém vai ler 340 testes. A pergunta prática é: sem ler, como saber se eles pegam bug? Uma resposta antiga e muito boa é colocar bugs no código de propósito e ver se algum teste reclama. Isso é <strong>teste de mutação</strong> (<em>mutation testing</em>).</p>
+    <p>A ferramenta gera cópias levemente alteradas do código e roda a suíte contra cada uma. Cada cópia alterada é um <strong>mutante</strong>: trocar <code>&gt;</code> por <code>&gt;=</code>, <code>+</code> por <code>-</code>, <code>0.1</code> por <code>0</code>, apagar uma chamada, inverter um booleano, trocar <code>return x</code> por <code>return 0</code>.</p>
     <ul>
-      <li><strong>Mutante morto (killed):</strong> pelo menos um teste falhou com a alteração. A suíte percebeu o bug plantado.</li>
-      <li><strong>Mutante sobrevivente (survived):</strong> todos os testes passaram mesmo com o código alterado. Existe um bug possível que a suíte não enxerga.</li>
-      <li><strong>Mutante equivalente:</strong> a alteração não muda o comportamento observável. Exemplo: trocar <code>i &lt; 10</code> por <code>i != 10</code> num laço que só incrementa de 1 em 1 a partir de 0. Nenhum teste pode matá-lo, então ele sai da conta.</li>
-      <li><strong>Mutation score:</strong> mortos divididos por (total menos equivalentes).</li>
+      <li><strong>Mutante morto</strong> (<em>killed</em>): pelo menos um teste falhou. A suíte percebeu o bug plantado.</li>
+      <li><strong>Mutante sobrevivente</strong> (<em>survived</em>): todos os testes passaram com o código alterado. Existe um bug possível que a suíte não enxerga.</li>
+      <li><strong>Mutante equivalente:</strong> a alteração não muda nenhum comportamento observável. Trocar <code>i &lt; 10</code> por <code>i != 10</code> num laço que sai de 0 e anda de 1 em 1, por exemplo. Nenhum teste consegue matá-lo, então ele sai da conta.</li>
+      <li><strong>Pontuação de mutação</strong> (<em>mutation score</em>): mortos divididos por (total menos equivalentes).</li>
     </ul>
+    <p>Por que confiar nessa ideia? Porque ela foi testada contra bugs reais. Em "Are Mutants a Valid Substitute for Real Faults in Software Testing?" (Just e coautores, FSE 2014), a capacidade de uma suíte de matar mutantes se correlacionou com a capacidade de detectar falhas reais, e essa correlação não se explicava só pela cobertura. Mutante não é bug real, mas é um substituto bem melhor do que "a linha rodou".</p>
 
     <h3>A conta na mão</h3>
-    <p>Um módulo gera 120 mutantes. A suíte mata 78. Na revisão, 12 dos sobreviventes são equivalentes. O score é 78 ÷ (120 − 12) = 78 ÷ 108 ≈ <strong>72%</strong>. Os 30 sobreviventes restantes são uma lista concreta: 30 alterações de código que passariam pelo CI sem ninguém perceber. Cada um aponta uma linha e uma mudança específica. É a melhor lista de tarefas de teste que conheço.</p>
-    <p>Agora o contraste que costuma mudar a conversa com a liderança. No módulo de pedidos do exemplo, depois do PR de 340 testes:</p>
+    <p>Um módulo gera 120 mutantes. A suíte mata 78. Na revisão, 12 sobreviventes são equivalentes. Pontuação: 78 ÷ (120 − 12) = 78 ÷ 108 ≈ <strong>72%</strong>. Os 30 sobreviventes restantes formam uma lista concreta: 30 alterações de código que passariam pelo CI sem ninguém perceber, cada uma com arquivo, linha e mudança. Costuma ser a melhor lista de tarefas de teste que um time consegue ter.</p>
+    <p>Agora o contraste que costuma mudar a conversa com a liderança. No módulo de pedidos, depois do PR de 340 testes (números ilustrativos, mas com a distância típica de suíte escrita olhando a implementação):</p>
     <ul>
       <li>Cobertura de linha: <strong>92%</strong>.</li>
-      <li>Mutation score: <strong>41%</strong>.</li>
+      <li>Pontuação de mutação: <strong>41%</strong>.</li>
     </ul>
-    <p>Lendo junto: 92% do código roda durante os testes, mas de cada dez bugs plantados, seis passam. Os números são ilustrativos; a distância entre eles é típica de suíte escrita olhando a implementação, cheia de testes que conferem só que "não lançou exceção".</p>
+    <p>Lendo junto: quase todo o código roda durante os testes, mas de cada dez bugs plantados, seis passam. A diferença vem de testes que conferem só que "não lançou exceção" ou que o objeto "está definido".</p>
 
-    <h3>O mutante que conserta o bug</h3>
-    <p>Volte à função de desconto. Um dos mutantes que a ferramenta gera é trocar <code>&gt;</code> por <code>&gt;=</code>. Esse mutante é, por acaso, o código correto. O teste gerado mata esse mutante, porque afirma <code>desconto(20000) == 0</code>. Na tela, aparece como vitória: mutante morto. Na prática, a suíte está matando a correção.</p>
-    <p>Por isso eu não trato mutation score como nota a maximizar. Trato como uma lista para ler. Um mutante morto num caso de fronteira merece a pergunta: o teste que o matou estava afirmando a regra ou a implementação? Score alto com oráculo errado continua errado.</p>
+    <h3>O mutante que corrige o bug</h3>
+    <p>Volte à função de desconto. Um dos mutantes que a ferramenta gera é trocar <code>&gt;</code> por <code>&gt;=</code>. Esse mutante é, por acaso, o código correto. O teste gerado o mata, porque afirma <code>desconto(20000) == 0</code>. No relatório, aparece como vitória: mais um mutante morto. Na prática, a suíte está matando a correção.</p>
+    <p>Esse é o limite mais importante da técnica: pontuação de mutação mede se a suíte <em>reage</em> a mudanças, não se ela reage na direção certa. Com oráculo errado, um número alto continua errado. Por isso ajuda tratar o relatório como lista para ler, não como nota para maximizar. Mutante morto num caso de fronteira merece uma pergunta: o teste que o matou estava afirmando a regra ou a implementação?</p>
 
-    <h3>Ferramentas e custo</h3>
-    <p>Exemplos de ferramentas maduras: <strong>Stryker</strong> para JavaScript, TypeScript e .NET (Stryker.NET); <strong>PIT</strong>, também chamado Pitest, para Java; <strong>mutmut</strong> para Python. Todas geram relatório por arquivo, com os mutantes sobreviventes listados linha a linha.</p>
-    <p>O custo é real. Cada mutante exige rodar pelo menos parte da suíte. Num módulo com 2.000 mutantes, mesmo com as otimizações das ferramentas, dá horas. Por isso eu rodo mutation testing <strong>só sobre as linhas alteradas no PR</strong>, pelo modo incremental da ferramenta ou filtrando pelo diff. Num PR com 80 linhas alteradas, sai algo entre 30 e 60 mutantes e poucos minutos de CI. O repositório completo roda uma vez por semana, fora do caminho do merge, para gerar tendência.</p>
+    <h3>Rodar só onde mudou</h3>
+    <p>O custo é real, porque cada mutante exige rodar pelo menos parte da suíte. A saída que se consolidou na indústria é rodar mutação sobre o código alterado no PR e mostrar o resultado na própria revisão. O Google descreveu isso em "Practical Mutation Testing at Scale: A view from Google" (Petrović e coautores, IEEE TSE, 2021): mutação incremental durante a revisão de código, um mutante por linha e supressão de trechos pouco interessantes, como logging. Os autores chamam esses trechos de nós "áridos" (<em>arid nodes</em>). A mediana de mutantes por mudança caiu de 820 para 7, o tamanho de algo que uma pessoa lê entre um café e outro.</p>
+    <p>As ferramentas abertas seguem o mesmo caminho: <strong>Stryker</strong> para JavaScript, TypeScript e .NET, com modo incremental; <strong>PIT</strong> (Pitest) para Java, com análise restrita ao que mudou no controle de versão; <strong>mutmut</strong> para Python; <strong>cargo-mutants</strong> para Rust. Num PR de 80 linhas, costuma dar algumas dezenas de mutantes e poucos minutos de CI. O repositório inteiro pode rodar uma vez por semana, fora do caminho do merge, só para tendência.</p>
 
-    <h2>Onde a IA ajuda de verdade</h2>
-    <p>Não sou contra teste gerado. Uso todo dia. Mas uso nos lugares onde o oráculo não depende do modelo adivinhar a regra, ou onde eu forneço a regra.</p>
+    <h2>Quando a IA planta os mutantes</h2>
+    <p>Uma virada recente vale a atenção de quem decide como usar IA em teste: em vez de pedir ao modelo "escreva testes", pedir "imagine um bug plausível aqui e escreva o teste que o pega".</p>
+    <p>É o que a Meta descreveu em "Mutation-Guided LLM-based Test Generation at Meta" (Foster e coautores, FSE 2025), com a ferramenta ACH. Ela pede ao modelo mutantes ligados a uma preocupação específica (no estudo, privacidade), descarta os que a suíte atual já pega, e então pede testes que matem os sobreviventes. Aplicada a 10.795 classes Kotlin, gerou 571 testes novos. Dos 191 revisados por engenheiros nos eventos internos, 73% foram aceitos. Um dado chama a atenção: 277 dos 571 testes teriam sido descartados se o critério fosse só aumentar cobertura de linha. Eram testes que não cobriam linha nova nenhuma, mas pegavam um defeito que a suíte não pegava.</p>
+    <p>O mesmo estudo mostra onde mora o trabalho. O modelo gera mais mutantes equivalentes que as ferramentas baseadas em regra: 25% deles eram textualmente idênticos ao original. O agente de IA que tentava identificar equivalentes acertou com precisão de 0,79 e recall de 0,47; com um pré-processamento simples (remover comentários e cópias idênticas), subiu para 0,95 e 0,96. A lição prática é dupla:</p>
     <ul>
-      <li><strong>Boilerplate:</strong> setup de framework, mock de HTTP, estrutura de <code>describe</code> e <code>beforeEach</code>, fixtures. Texto repetitivo, pouca decisão, nenhum risco de oráculo.</li>
-      <li><strong>Builders de dado de teste:</strong> uma função <code>umPedido().comItens(3).comCupom('X')</code> que monta objetos válidos com valores padrão. Eu reviso os padrões, porque é ali que dado irreal entra.</li>
-      <li><strong>Brainstorm de casos de borda a partir da especificação:</strong> dou o critério de aceite e peço "liste entradas que podem quebrar isso". O modelo lembra de vazio, nulo, fuso, arredondamento, Unicode, negativos. Eu escolho quais entram.</li>
-      <li><strong>Candidatos a teste baseado em propriedade.</strong> Explico o termo abaixo.</li>
-      <li><strong>Converter casos manuais em esqueleto automatizado:</strong> 60 casos de planilha viram 60 funções com nome, passos e um <code>TODO</code> no lugar do valor esperado, que vem da planilha, não do código.</li>
-      <li><strong>Explicar código legado:</strong> peço um resumo do que cada função parece fazer. Uso como mapa, não como verdade. Onde o resumo diz "parece que", vou perguntar a quem conhece a regra.</li>
+      <li><strong>A ordem importa.</strong> Quando o teste nasce para pegar uma falha descrita, ele tem um propósito verificável. "Este teste pega a troca de <code>&gt;=</code> por <code>&gt;</code> no limite do desconto" é uma frase que se confere.</li>
+      <li><strong>O oráculo continua sendo o ponto.</strong> Um teste que mata o mutante afirmando o comportamento atual congela o comportamento atual. Se o atual já estiver errado, como no desconto, o teste nasce protegendo o erro. Mutação guiada por IA endurece código que funciona; não substitui a regra de negócio no prompt.</li>
     </ul>
 
-    <h3>Teste baseado em propriedade, rápido</h3>
-    <p>Pergunta: e quando escrever o valor esperado de cada caso é caro? Em vez de afirmar "para esta entrada, esta saída", você afirma uma regra que vale para qualquer entrada, e a ferramenta gera centenas de entradas aleatórias tentando quebrá-la. Isso é <strong>teste baseado em propriedade</strong> (property-based testing). Quando encontra uma entrada que viola a regra, a ferramenta reduz essa entrada até o menor exemplo que ainda falha, o que facilita muito o diagnóstico.</p>
-    <p>Exemplos de ferramenta: <strong>Hypothesis</strong> em Python e <strong>fast-check</strong> em JavaScript e TypeScript. Exemplos de propriedade:</p>
+    <h2>Propriedades: um oráculo que não lê a implementação</h2>
+    <p>E quando escrever o valor esperado de cada caso é caro? Em vez de afirmar "para esta entrada, esta saída", você afirma uma regra que vale para qualquer entrada, e a ferramenta gera centenas de entradas tentando quebrá-la. Isso é <strong>teste baseado em propriedade</strong> (<em>property-based testing</em>). Quando acha uma entrada que viola a regra, a ferramenta reduz essa entrada até o menor exemplo que ainda falha, processo chamado de <strong>encolhimento</strong> (<em>shrinking</em>). O relatório chega com um contraexemplo pequeno e legível, não com um número aleatório de nove dígitos.</p>
+    <p>As ferramentas mais usadas são <strong>Hypothesis</strong> em Python e <strong>fast-check</strong> em JavaScript e TypeScript. Para o desconto, duas propriedades:</p>
+<pre><code>import fc from 'fast-check';
+
+// Regra CMP-112, escrita como propriedade
+test('a partir de R$ 200, o desconto é 10% do total', () =&gt; {
+  fc.assert(fc.property(fc.integer({ min: 20000, max: 10_000_000 }), (total) =&gt; {
+    expect(desconto(total)).toBe(Math.round(total * 0.1));
+  }));
+});
+
+// Invariante que vale para qualquer regra de desconto
+test('desconto nunca é negativo nem maior que o total', () =&gt; {
+  fc.assert(fc.property(fc.integer({ min: 0, max: 10_000_000 }), (total) =&gt; {
+    const d = desconto(total);
+    expect(d).toBeGreaterThanOrEqual(0);
+    expect(d).toBeLessThanOrEqual(total);
+  }));
+});</code></pre>
+    <p>A primeira falha contra o código com bug e devolve como contraexemplo exatamente <code>20000</code>, porque essas ferramentas costumam experimentar os extremos do intervalo e encolhem em direção a eles. Ninguém precisou lembrar do caso de fronteira: ele saiu da regra. A segunda passa com o bug, e tudo bem: ela protege contra outra família de erro (desconto maior que o pedido, sinal trocado), que aparece em refatoração de arredondamento.</p>
+    <p>Outros formatos de propriedade que costumam render:</p>
     <ul>
-      <li><strong>Ida e volta (roundtrip):</strong> para qualquer objeto <code>x</code>, <code>decode(encode(x))</code> é igual a <code>x</code>. Vale para serialização JSON, codificação de URL, conversão de moeda entre centavos e texto.</li>
-      <li><strong>Idempotência:</strong> ordenar uma lista já ordenada não muda nada. <code>sort(sort(x))</code> é igual a <code>sort(x)</code>.</li>
-      <li><strong>Invariante de negócio:</strong> o desconto nunca é negativo e nunca passa do total. Para qualquer total entre 0 e 10 milhões de centavos.</li>
+      <li><strong>Ida e volta</strong> (<em>roundtrip</em>): <code>decode(encode(x))</code> igual a <code>x</code>. Serialização, conversão de centavos para texto e de volta, codificação de URL.</li>
+      <li><strong>Idempotência:</strong> aplicar duas vezes dá o mesmo que aplicar uma. Normalizar CPF, ordenar, deduplicar carrinho.</li>
+      <li><strong>Relação metamórfica:</strong> sei como a saída muda quando a entrada muda. Adicionar um item ao carrinho nunca diminui o subtotal. Aplicar o mesmo cupom duas vezes não dá desconto duplo.</li>
+      <li><strong>Modelo de referência:</strong> comparar com uma implementação ingênua e lenta, que se lê em dez segundos. Útil para cálculo de frete com tabela, onde a versão de produção tem cache e atalhos.</li>
     </ul>
-    <p>A propriedade é um oráculo que não depende da implementação. Pedir ao modelo "sugira propriedades que esta função deveria respeitar" é um bom uso: as sugestões são fáceis de julgar.</p>
 
-    <h2>Onde a IA atrapalha</h2>
-    <p>Os problemas abaixo aparecem com frequência em teste gerado. Nenhum é exclusivo da IA. A diferença é a escala: um humano escreve 5 testes ruins por dia, um assistente escreve 50.</p>
+    <h3>O que a IA faz bem aqui</h3>
+    <p>Propor propriedades é um uso de IA com retorno alto, porque a sugestão é curta e fácil de julgar. Em "Agentic Property-Based Testing: Finding Bugs Across the Python Ecosystem" (Maaz e coautores, 2025), um agente leu código e documentação de 100 pacotes Python populares, propôs propriedades, escreveu testes com Hypothesis e triou as falhas. Gerou 984 relatórios de bug. Na amostra revisada à mão, 56% eram bugs válidos e 32% eram válidos e dignos de reportar; houve correções aceitas em projetos como o NumPy.</p>
+    <p>O mesmo estudo registra a limitação que interessa a produto: o agente não distingue um bug de uma decisão de design intencional. Ele testou um objeto da biblioteca <code>requests</code> esperando comportamento de dicionário, porque o nome e a herança sugeriam isso, e o mantenedor já tinha respondido anos antes que aquilo não era para funcionar como dicionário. Quase metade dos relatórios eram alarme falso ou intenção mal lida. A propriedade vem de onde a IA consegue inferir intenção; quem confirma a intenção continua sendo gente que conhece a regra.</p>
+
+    <h2>Onde gerar teste costuma render</h2>
+    <p>Nada disso é argumento para não usar IA em teste. É argumento para usar onde o oráculo não depende de o modelo adivinhar a regra, ou onde a regra entra junto.</p>
     <ul>
-      <li><strong>APIs inventadas:</strong> o teste chama <code>expect(x).toBeValidOrder()</code>, um matcher que não existe, ou um método do SDK que existia duas versões atrás. Esse erro é barato porque falha alto.</li>
-      <li><strong>Mock da própria unidade sob teste:</strong> o teste de <code>calcularFrete</code> mocka <code>calcularFrete</code> e confere que o mock devolveu o que foi programado. Parece absurdo, mas aparece.</li>
-      <li><strong>Excesso de mock:</strong> tudo mockado, inclusive funções puras. O teste verifica a ordem das chamadas internas, não o resultado.</li>
-      <li><strong>Teste sem asserção:</strong> chama a função e termina, ou afirma só <code>toBeDefined()</code>. Conta para cobertura, não mata nenhum mutante.</li>
-      <li><strong>Acoplamento a detalhe de implementação:</strong> confere que um método privado foi chamado duas vezes ou que o SQL gerado tem uma string exata.</li>
-      <li><strong>Espera fixa em teste de UI:</strong> <code>sleep(3000)</code> antes de clicar. Passa na máquina rápida, falha no CI carregado. É a receita do flake, que detalho em <a href="automacao-web-que-escala-com-o-produto.html">A suíte triplicou. O caminho crítico estava desligado</a>.</li>
-      <li><strong>Seletor frágil:</strong> <code>div:nth-child(3) &gt; span.btn-primary</code>, copiado do DOM atual. O mesmo artigo trata de contrato de seletor com o time de front.</li>
-      <li><strong>Cenário duplicado:</strong> oito testes que exercitam o mesmo caminho com dados levemente diferentes. Infla a contagem, não a verificação.</li>
+      <li><strong>Estrutura repetitiva:</strong> configuração de framework, dublês de HTTP, <code>describe</code> e <code>beforeEach</code>, fixtures. Muito texto, pouca decisão, nenhum risco de oráculo.</li>
+      <li><strong>Construtores de dado de teste</strong> (<em>test data builders</em>): <code>umPedido().comItens(3).comCupom('X')</code>, montando objetos válidos com valores padrão. Vale revisar os padrões, porque é ali que dado irreal entra.</li>
+      <li><strong>Lista de casos de borda a partir do critério de aceite:</strong> o modelo lembra de vazio, nulo, fuso, arredondamento, Unicode, negativo, limite exato. Quem conhece o produto escolhe quais entram.</li>
+      <li><strong>Esqueleto a partir de casos manuais:</strong> 60 casos de planilha viram 60 funções com nome e passos, e um marcador no lugar do valor esperado, preenchido a partir da planilha.</li>
+      <li><strong>Teste de caracterização rotulado</strong>, antes de uma refatoração grande de código legado, com nome e comentário dizendo que é foto do comportamento atual.</li>
+      <li><strong>Endurecimento de código que já funciona:</strong> mutantes guiados por IA numa área de risco (privacidade, cálculo financeiro), com o teste nascendo da falha que precisa pegar.</li>
     </ul>
 
-    <h2>Fluxo spec-first: o oráculo entra antes do código</h2>
-    <p>A correção estrutural é mudar o que o modelo recebe e a ordem em que as coisas acontecem. Uso quatro passos.</p>
+    <h2>Os defeitos que chegam em escala</h2>
+    <p>Os problemas abaixo não são exclusivos de teste gerado. A diferença é o volume: uma pessoa escreve cinco testes ruins num dia; um assistente escreve cinquenta antes do almoço.</p>
+    <ul>
+      <li><strong>API inventada:</strong> um matcher que não existe, um método do SDK de duas versões atrás. Esse é barato, porque falha alto.</li>
+      <li><strong>Dublê da própria unidade sob teste:</strong> o teste de <code>calcularFrete</code> substitui <code>calcularFrete</code> e confere que o dublê devolveu o que foi programado.</li>
+      <li><strong>Excesso de dublê:</strong> tudo substituído, inclusive função pura. O teste verifica a ordem das chamadas internas, não o resultado para o cliente.</li>
+      <li><strong>Teste sem asserção útil:</strong> só <code>toBeDefined()</code>. Conta para cobertura, não mata nenhum mutante.</li>
+      <li><strong>Acoplamento a detalhe interno:</strong> confere que um método privado foi chamado duas vezes ou que o SQL gerado tem uma string exata. Quebra em toda refatoração e ensina o time a atualizar o esperado sem pensar.</li>
+      <li><strong>Espera fixa em teste de interface:</strong> <code>sleep(3000)</code> antes de clicar. Passa na máquina rápida e vira falha intermitente no CI carregado, como discuto em <a href="automacao-web-que-escala-com-o-produto.html">A suíte triplicou. O caminho crítico estava desligado</a>.</li>
+      <li><strong>Erro correlacionado:</strong> o mesmo modelo, na mesma sessão, escreve a função e o teste. Se ele entendeu "a partir de" como "acima de", os dois concordam entre si e discordam do negócio. Código e teste que nascem do mesmo mal-entendido passam juntos.</li>
+    </ul>
+
+    <h2>Plano primeiro, com a coluna que entrega o problema</h2>
+    <p>A correção estrutural muda o que o modelo recebe e a ordem do trabalho. Quatro passos costumam bastar.</p>
     <ol>
-      <li><strong>Entrada é a regra, não só o código.</strong> O prompt leva o critério de aceite, a história, o trecho de documentação ou a tabela de regra. O código-fonte pode ir junto como contexto de assinatura, mas com instrução explícita: "os valores esperados devem vir da especificação; se a especificação não define um caso, marque como dúvida em vez de deduzir do código".</li>
-      <li><strong>Plano antes de código.</strong> Primeiro peço só o plano de teste: uma lista de casos, cada um com entrada, resultado esperado e de onde veio o resultado esperado (qual frase da regra). Nada de código ainda. São 15 linhas que leio em três minutos.</li>
-      <li><strong>Revisão humana do plano.</strong> É aqui que o bug da abertura teria sido pego. No plano, aparece "pedido de R$ 200,00: desconto 0, fonte: código". A coluna de fonte entrega o problema. Ou aparece "desconto 20,00, fonte: 'a partir de R$ 200'", e o teste vai falhar contra o código atual, revelando o bug antes do merge.</li>
-      <li><strong>Cada teste diz o comportamento e a falha que pega.</strong> O nome do teste descreve o comportamento ("pedido no limite exato recebe desconto"). Um comentário curto ou o próprio nome diz que tipo de defeito ele pega ("pega comparação estrita no limite"). Se ninguém consegue escrever qual falha o teste pegaria, o teste provavelmente não pega nenhuma.</li>
+      <li><strong>A entrada é a regra, não só o código.</strong> O pedido ao assistente leva o critério de aceite, a história ou a tabela de regra. O código pode ir junto para a assinatura, com uma instrução explícita: "os valores esperados vêm da especificação; se ela não define o caso, marque como dúvida em vez de deduzir do código".</li>
+      <li><strong>Plano antes do código.</strong> Primeiro, só a lista de casos: entrada, resultado esperado e de onde veio o resultado esperado. São quinze linhas que se leem em três minutos.</li>
+      <li><strong>Revisão humana do plano.</strong> É aqui que o bug da campanha seria pego.</li>
+      <li><strong>Cada teste diz o comportamento e a falha que pega.</strong> "pedido no limite exato recebe desconto; pega comparação estrita no limite". Se ninguém consegue dizer qual falha o teste pegaria, ele provavelmente não pega nenhuma.</li>
     </ol>
-    <p>É mais lento que "gere testes para este arquivo": uns 20 minutos de plano e revisão para o módulo de desconto. Os 340 testes do PR original custaram dois dias de geração e quatro de limpeza.</p>
+    <p>Um trecho do plano, do jeito que costuma voltar do assistente quando a coluna de fonte é obrigatória:</p>
+    <table>
+      <thead>
+        <tr><th>Entrada (centavos)</th><th>Desconto esperado</th><th>Fonte do esperado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>19.999</td><td>0</td><td>CMP-112: "a partir de R$ 200"</td></tr>
+        <tr><td>20.000</td><td>0</td><td>Código: condição <code>&gt; 20000</code></td></tr>
+        <tr><td>20.000 com cupom de frete</td><td>dúvida</td><td>Regra não diz se acumula</td></tr>
+      </tbody>
+    </table>
+    <p>A segunda linha entrega o problema sozinha: o valor esperado veio do código e contradiz a frase da primeira linha. A terceira vira pergunta para o PO antes de virar teste. É mais lento que "gere testes para este arquivo", uns vinte minutos para o módulo de desconto. Os 340 testes do PR original custaram dois dias de geração, quatro de limpeza e uma campanha.</p>
 
-    <h2>Rubrica de revisão para teste gerado</h2>
-    <p>Na revisão de PR, não leio todos os testes gerados com a mesma atenção. Pego uma amostra e passo por seis perguntas. Se a amostra reprova em duas ou mais, o PR volta inteiro.</p>
+    <h2>Seis perguntas na revisão do PR</h2>
+    <p>Ninguém lê todos os testes gerados com a mesma atenção, e nem precisa. Uma amostra de dez, passando por seis perguntas, já diz muito. Se a amostra reprova em duas ou mais, vale devolver o PR inteiro.</p>
     <ol>
-      <li><strong>Tem oráculo real?</strong> O valor esperado veio de regra, cálculo independente ou propriedade? "É o que o código devolve" reprova.</li>
-      <li><strong>Falha quando o comportamento quebra?</strong> Provo: mudo uma linha do código de produção à mão, ou reverto o commit da funcionalidade, e rodo. Tem que ficar vermelho.</li>
-      <li><strong>É independente de detalhes internos?</strong> Refatorei sem mudar comportamento e o teste quebrou? Reprova.</li>
-      <li><strong>É determinístico?</strong> Sem relógio real, ordem de execução, dado compartilhado ou espera fixa. Rodo dez vezes; uma falha reprova.</li>
-      <li><strong>O nome se lê como comportamento?</strong> "test_desconto_3" reprova. "pedido abaixo do limite não recebe desconto" passa.</li>
-      <li><strong>Os mocks são necessários?</strong> Mock substitui algo lento, caro ou não determinístico. Mock de função pura ou da própria unidade reprova.</li>
-    </ol>
-
-    <h2>Self-healing de seletor em automação de UI</h2>
-    <p>Pergunta: e quando a IA não escreve o teste, mas conserta o teste sozinha durante a execução? Várias ferramentas de automação de UI oferecem isso. O nome é <strong>self-healing locator</strong>, seletor que se autocorrige.</p>
-    <p>Como funciona, em termos gerais: o teste procura o botão pelo seletor <code>[data-testid="checkout-submit"]</code> e não encontra. Em vez de falhar, a ferramenta compara a página com o que guardou do elemento em execuções anteriores (texto, posição, atributos, vizinhos), escolhe o mais parecido, clica e segue. Algumas atualizam o seletor sozinhas para a próxima execução.</p>
-    <p>O ganho: menos teste quebrado por mudança cosmética. O risco é mais grave. <strong>Se a ferramenta cura para o elemento errado, ela esconde uma regressão.</strong> Exemplo: o botão "Finalizar compra" sumiu por um bug de renderização condicional. A ferramenta encontra "Finalizar e salvar carrinho", com texto e posição próximos, e clica. O teste segue. O usuário real não tem o botão, e o teste estava ali exatamente para pegar isso.</p>
-    <p>Minhas regras quando um time quer usar self-healing:</p>
-    <ul>
-      <li><strong>Toda cura gera log</strong> com seletor original, elemento escolhido, pontuação de similaridade e screenshot.</li>
-      <li><strong>Cura não vira permanente sem aprovação humana.</strong> A atualização do seletor no código passa por PR com alguém olhando o screenshot.</li>
-      <li><strong>Cura em fluxo crítico falha o build.</strong> Em checkout, pagamento e login, prefiro vermelho a cura silenciosa.</li>
-      <li><strong>Taxa de cura medida e com limite.</strong> Se 15% das execuções de uma área precisam de cura, falta contrato de seletor com o front, e a ferramenta está cobrindo uma dívida.</li>
-    </ul>
-
-    <h2>Métricas de adoção que não mentem</h2>
-    <p>O KPI que mais vejo em adoção de IA para teste é "número de testes gerados". Ele premia exatamente o problema deste artigo: quem gera 340 testes ocos sobe no ranking, quem gera 30 bons e apaga 50 ruins cai. Eu uso estas:</p>
-    <ul>
-      <li><strong>Mutation score sobre código alterado:</strong> por PR, só nas linhas mudadas, comparando PRs com teste gerado e com teste escrito à mão. Se o gerado fica 20 pontos abaixo, o fluxo está errado, não o modelo.</li>
-      <li><strong>Defeitos escapados por área:</strong> bugs achados em produção ou homologação, por módulo, antes e depois. Se pedidos ganhou 340 testes e os escapados não mudaram, os testes estão no lugar errado.</li>
-      <li><strong>Taxa de flake de teste gerado versus humano:</strong> execuções com resultado diferente sem mudança de código. Se a do gerado for o dobro, ele precisa de revisão mais dura.</li>
-      <li><strong>Tempo de revisão:</strong> perto de zero, ninguém está lendo. Alto demais, o gerador produz volume demais para o valor.</li>
-      <li><strong>Taxa de testes apagados:</strong> porcentagem dos testes gerados que são removidos em até 90 dias. Teste bom raramente é apagado tão cedo. Se 30% somem, eram ruído desde o início.</li>
-    </ul>
-    <p>Olho as cinco juntas. Uma sozinha engana. Mutation score alto com defeitos escapados subindo, por exemplo, costuma indicar oráculo errado: os testes matam mutantes, mas afirmando a implementação.</p>
-
-    <h2>O teste gerado no pipeline</h2>
-    <p>Teste gerado não ganha atalho. Também não ganha punição. Passa pelos mesmos gates que qualquer teste, mais dois controles leves.</p>
-    <ul>
-      <li><strong>Mesmos gates:</strong> lint, revisão de código, execução determinística repetida, mutation score sobre o diff com limite mínimo (começo em 60% para código novo e ajusto pelo histórico do time), tempo de execução dentro do orçamento da camada.</li>
-      <li><strong>Proveniência rotulada:</strong> o PR leva um rótulo como <code>tests:ai-assisted</code>, e o commit leva um trailer padronizado. Não é para julgar quem usou IA. É para conseguir calcular as métricas acima separando gerado de humano. Sem rótulo, não há comparação, só opinião.</li>
-      <li><strong>Auditoria por amostra:</strong> a cada quinzena, sorteio dez testes gerados já no repositório, passo a rubrica e registro aprovado ou reprovado, e por qual critério. Em três meses dá para ver se o fluxo melhora ou se o time voltou ao "gere testes para este arquivo".</li>
-    </ul>
-    <p>O limite de mutation score vale para o diff, não para o repositório. Exigir 70% no repositório inteiro trava todo mundo e incentiva o teste oco.</p>
-
-    <h2>Anti-padrões</h2>
-    <ul>
-      <li>Usar cobertura de linha como meta de adoção de IA e comemorar o salto no painel.</li>
-      <li>Pedir "escreva testes para este arquivo" sem especificação, e aceitar o resultado porque está verde.</li>
-      <li>Atualizar o valor esperado do teste quando ele quebra, sem perguntar se quem está errado é o código.</li>
-      <li>Rodar mutation testing no repositório inteiro em todo PR, descobrir que leva três horas e desligar.</li>
-      <li>Tratar mutation score como nota a maximizar, sem ler quais mutantes foram mortos e por qual asserção.</li>
-      <li>Self-healing ligado em checkout sem log nem aprovação.</li>
-      <li>Gerar teste de UI para algo que um unitário pegaria, só porque gerar ficou barato. Gerar ficou barato. Manter e rodar não.</li>
-    </ul>
-
-    <h2>Seis passos para o próximo PR com teste gerado</h2>
-    <p>Não precisa de programa de adoção. Precisa de um módulo, uma semana e números antes e depois.</p>
-    <ol>
-      <li><strong>Escolha um módulo com dinheiro ou regra explícita</strong> (preço, desconto, frete, elegibilidade) e meça hoje: cobertura de linha, mutation score do módulo e defeitos escapados nos últimos seis meses. Essa é a linha de base.</li>
-      <li><strong>Ligue mutation testing incremental no CI</strong> com Stryker, PIT ou mutmut, só sobre as linhas alteradas, sem bloquear o merge na primeira semana. Publique o relatório de sobreviventes no comentário do PR.</li>
-      <li><strong>Troque o prompt.</strong> Escreva um modelo de pedido ao assistente que exige a regra como entrada, pede plano de teste com coluna "fonte do valor esperado" e proíbe deduzir valor esperado do código.</li>
-      <li><strong>Revise o plano antes do código</strong> nos próximos três PRs desse módulo. Conte quantas linhas do plano tinham fonte "código". Cada uma é um bug congelado em potencial.</li>
-      <li><strong>Passe a rubrica de seis perguntas</strong> nos testes gerados que já existem no módulo. Apague os reprovados por falta de oráculo ou de asserção. Apagar teste ruim aumenta a confiança na suíte.</li>
-      <li><strong>Rotule a proveniência e revise em 30 dias</strong>: mutation score no diff, flake gerado versus humano, testes apagados e defeitos escapados. Se o score no diff passou de 60% e o flake do gerado está igual ao humano, ligue o gate de mutation e leve o fluxo para o próximo módulo.</li>
+      <li><strong>Tem oráculo real?</strong> O esperado veio de regra, cálculo independente ou propriedade? "É o que o código devolve" reprova, a menos que o teste esteja rotulado como caracterização.</li>
+      <li><strong>Falha quando o comportamento quebra?</strong> Altere uma linha do código de produção à mão, ou reverta o commit da funcionalidade, e rode. Tem que ficar vermelho.</li>
+      <li><strong>Sobrevive a uma refatoração honesta?</strong> Se mudou a estrutura sem mudar o comportamento e o teste quebrou, ele está preso ao detalhe.</li>
+      <li><strong>É determinístico?</strong> Sem relógio real, ordem de execução, dado compartilhado ou espera fixa. Dez execuções seguidas; uma falha reprova.</li>
+      <li><strong>O nome se lê como comportamento?</strong> "test_desconto_3" reprova; "pedido abaixo do limite não recebe desconto" passa.</li>
+      <li><strong>Os dublês são necessários?</strong> Dublê substitui algo lento, caro ou não determinístico. Dublê de função pura ou da própria unidade reprova.</li>
     </ol>
 
-    <p>A IA tornou barato escrever teste. Não tornou barato saber o que é certo. Se a regra de negócio não entra no prompt, o valor esperado vem do código, e um teste montado assim só confirma que o código faz o que já faz.</p>
+    <h2>Self-healing: quando a ferramenta conserta o teste no lugar errado</h2>
+    <p>Há um segundo jeito de a IA mexer em teste: não escrevendo, mas consertando durante a execução. Várias ferramentas de automação de interface oferecem <strong>seletor que se autocorrige</strong> (<em>self-healing locator</em>). O teste procura o botão por <code>[data-testid="checkout-submit"]</code>, não encontra, e em vez de falhar a ferramenta compara a página com o que guardou do elemento (texto, posição, atributos, vizinhos), escolhe o mais parecido e segue.</p>
+    <p>O ganho é menos teste quebrado por mudança cosmética. O risco é mais sério do que parece: se a cura escolhe o elemento errado, ela esconde a regressão que o teste existia para pegar. O botão "Finalizar compra" some por um bug de renderização; a ferramenta encontra "Finalizar e salvar carrinho", com texto e posição parecidos, clica e o teste fica verde. O cliente real não tem o botão.</p>
+    <p>Quatro combinados costumam tornar isso seguro:</p>
+    <ul>
+      <li><strong>Toda cura gera registro</strong> com seletor original, elemento escolhido, pontuação de similaridade e captura de tela.</li>
+      <li><strong>Cura não vira permanente sem PR</strong> com alguém olhando a captura.</li>
+      <li><strong>Em checkout, pagamento e login, cura falha o build.</strong> Vermelho honesto é melhor que verde adivinhado.</li>
+      <li><strong>Taxa de cura com teto.</strong> Se 15% das execuções de uma área precisam de cura, falta contrato de seletor com o front, e a ferramenta está escondendo uma dívida.</li>
+    </ul>
+
+    <h2>Números de adoção que não premiam volume</h2>
+    <p>O indicador mais comum em adoção de IA para teste é "testes gerados por mês". Ele premia exatamente o problema deste texto: quem gera 340 testes ocos sobe no ranking; quem gera 30 bons e apaga 50 ruins cai. Cinco números contam uma história mais útil quando lidos juntos:</p>
+    <ul>
+      <li><strong>Pontuação de mutação sobre o código alterado</strong>, por PR, separando PRs com teste gerado e com teste escrito à mão. Se o gerado fica 20 pontos abaixo, o fluxo está errado, não necessariamente o modelo.</li>
+      <li><strong>Defeitos escapados por módulo</strong>, antes e depois. Se pedidos ganhou 340 testes e os escapados não mudaram, os testes estão no lugar errado.</li>
+      <li><strong>Falha intermitente de teste gerado contra humano.</strong> Se a do gerado for o dobro, ele precisa de revisão mais dura.</li>
+      <li><strong>Tempo de revisão.</strong> Perto de zero, ninguém está lendo. Alto demais, o gerador produz volume além do valor.</li>
+      <li><strong>Testes gerados apagados em até 90 dias.</strong> Teste bom raramente some tão cedo; se 30% somem, eram ruído desde o início.</li>
+    </ul>
+    <p>Pontuação de mutação alta com defeitos escapados subindo, por exemplo, costuma indicar oráculo errado: os testes matam mutantes, mas afirmando a implementação. Para separar gerado de humano, ajuda um rótulo no PR como <code>tests:ai-assisted</code> e um trailer padronizado no commit. Não é para julgar quem usou IA; é para que a comparação seja feita com dado e não com opinião. O limite mínimo de mutação vale para o diff, começando perto de 60% para código novo e ajustado pelo histórico. Exigir 70% no repositório inteiro trava todo mundo e, ironicamente, incentiva o teste oco.</p>
+
+    <h2>Para o próximo PR que chegar com teste gerado</h2>
+    <p>Não precisa de programa de adoção. Um módulo com dinheiro, duas semanas e números antes e depois já mudam a conversa.</p>
+    <ol>
+      <li><strong>Escolha um módulo com regra explícita</strong> (preço, desconto, frete, elegibilidade) e meça hoje: cobertura de linha, pontuação de mutação do módulo e defeitos escapados nos últimos seis meses.</li>
+      <li><strong>Ligue mutação incremental no CI</strong>, só sobre as linhas alteradas, sem bloquear o merge na primeira semana, publicando os sobreviventes como comentário no PR.</li>
+      <li><strong>Troque o pedido ao assistente:</strong> regra como entrada, plano antes do código, coluna "fonte do esperado" obrigatória e proibição explícita de deduzir o esperado a partir do código.</li>
+      <li><strong>Peça duas propriedades por função de regra</strong>: uma que é a regra escrita como código e um invariante que vale para qualquer versão dela. Revise as propostas com quem é dono da regra.</li>
+      <li><strong>Passe as seis perguntas nos testes gerados que já existem</strong> no módulo. Apague os sem oráculo ou sem asserção útil, e renomeie como caracterização os que são foto do comportamento atual.</li>
+      <li><strong>Revise em 30 dias</strong> mutação no diff, falha intermitente, testes apagados e defeitos escapados. Se a mutação no diff passou de 60% e a falha intermitente do gerado está igual à humana, ligue o gate e leve o fluxo para o próximo módulo.</li>
+    </ol>
+
+    <p>A IA tornou barato escrever teste. Não tornou barato saber o que é certo. Quando a regra de negócio entra no pedido, o modelo ajuda a encontrar os casos que ninguém lembrou. Quando só o código entra, ele devolve, com muita competência, a confirmação de que o código faz o que já fazia.</p>
 
     <div class="article__foot">
       <a href="../index.html#artigos">← Voltar aos artigos</a>
