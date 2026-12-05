@@ -1170,12 +1170,12 @@ body.modal-open {
 .article-card {
   position: relative;
   display: block;
-  aspect-ratio: 1 / 1;
-  min-height: 280px;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 22px;
-  background: #FDFCFE;
+  border-radius: 18px;
+  background: #F0EEEC;
   color: #141416;
   text-shadow: none;
   box-shadow: inset 0 0 0 1px rgba(20, 20, 22, 0.05);
@@ -1201,14 +1201,17 @@ a.article-card:hover {
   outline-offset: 3px;
 }
 
+/* Título já vem na capa JPG; body fica só para acessibilidade / nome do link. */
 .article-card__body {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  max-width: 22em;
-  padding: 2.45rem 1.2rem 1.15rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .article-card__tag {
@@ -1217,33 +1220,15 @@ a.article-card:hover {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #3a3a3c;
-  opacity: 1;
-  text-shadow: none;
-}
-
-.article-card:hover .article-card__tag {
-  color: var(--blue);
-  text-shadow: none;
 }
 
 .article-card h3 {
   margin: 0;
-  font-size: clamp(20px, 1.6vw, 26px);
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.03em;
   line-height: 1.12;
   color: #141416;
-  text-shadow: none;
-  -webkit-text-fill-color: #141416;
-}
-
-.article-card h3::after {
-  content: "";
-  display: block;
-  width: 28px;
-  height: 1px;
-  margin-top: 0.85rem;
-  background: #141416;
 }
 
 .article-card p {
